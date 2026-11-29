@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="420 92 360 340" role="img" aria-hidden="true"><defs>
+<g id="cl-saucer"><ellipse cx="200" cy="372" rx="112" ry="16" fill="#f6ead6"></ellipse></g>
+<g id="cl-handle"><path d="M288 255 Q345 250 338 296 Q330 334 276 322" fill="none" stroke-width="12"></path></g>
+<g id="cl-body">
+<path d="M110 230 Q108 352 200 356 Q292 352 290 230 Z" fill="#fff6e8"></path>
+<path d="M288 240 Q290 350 204 355 Q262 336 268 244 Z" fill="#f3e2c8" stroke="none"></path>
+<ellipse cx="200" cy="230" rx="90" ry="17" fill="#fff6e8"></ellipse>
+<ellipse cx="200" cy="232" rx="79" ry="12" fill="#c98b5a" stroke-width="4.5"></ellipse>
+<path d="M128 316 Q200 340 272 316" fill="none" stroke="#e58f8f" stroke-width="7"></path>
+<circle cx="150" cy="301" r="10" fill="#f4a9a9" stroke="none"></circle>
+<circle cx="250" cy="301" r="10" fill="#f4a9a9" stroke="none"></circle>
+</g>
+<g id="cl-steam"><path d="M178 200 q-16 -18 0 -36 q16 -18 0 -36 M222 204 q-14 -16 0 -32 q14 -16 0 -32" fill="none" stroke="#b9a99c" stroke-width="5"></path></g>
+<g id="cl-faceHalf">
+<path d="M160 281 h22 a11 11 0 0 1 -22 0 Z M218 281 h22 a11 11 0 0 1 -22 0 Z" fill="#3b2f2a" stroke-width="4.5"></path>
+<path d="M190 301 q10 9 20 0" fill="none"></path>
+</g>
+<g id="cl-hanky">
+<path d="M113 296 Q88 290 62 262" fill="none"></path>
+<g transform="translate(62,262)">
+<path d="M0 0 L-40 76 L-20 98 L4 78 L28 96 L42 70 Z" fill="#d5dbe6" stroke-width="4.5"></path>
+<path d="M0 0 C-14 20 -40 42 -58 72 Q-42 72 -30 62 Q-24 84 -10 102 Q0 82 10 66 Q26 80 48 88 C38 52 20 24 4 2 Z" fill="#ffffff" stroke-width="4.5"></path>
+<path d="M-14 40 q10 -8 17 2 q5 12 -7 15 q-13 3 -10 -17 Z" fill="#d9413a" stroke="none"></path>
+<circle cx="0" cy="0" r="5" fill="#fff6e8" stroke-width="4.5"></circle>
+</g>
+</g>
+<g id="cl-faceSleep"><path d="M160 282 q11 9 22 0 M218 282 q11 9 22 0 M192 304 q8 7 16 0" fill="none"></path></g>
+<g id="cl-zs">
+<text x="236" y="196" font-size="54" font-weight="600" font-style="italic" fill="#b9473a" stroke="none" font-family="Georgia, serif">z</text>
+<text x="272" y="160" font-size="38" font-weight="600" font-style="italic" fill="#b9473a" stroke="none" font-family="Georgia, serif">z</text>
+</g>
+<g id="cl-faceTwist">
+<circle cx="171" cy="282" r="11" fill="#3b2f2a"></circle><circle cx="229" cy="282" r="11" fill="#3b2f2a"></circle>
+<circle cx="175" cy="278" r="3.5" fill="#fff" stroke="none"></circle><circle cx="233" cy="278" r="3.5" fill="#fff" stroke="none"></circle>
+<ellipse cx="200" cy="308" rx="6" ry="8" fill="#7a2a22" stroke-width="4.5"></ellipse>
+<g fill="#c98b5a" stroke-width="4.5">
+<path d="M165 196 q-8 -14 0 -24 q8 10 0 24 Z"></path><path d="M200 184 q-8 -14 0 -24 q8 10 0 24 Z"></path><path d="M238 198 q-8 -14 0 -24 q8 10 0 24 Z"></path>
+</g>
+</g>
+<g id="cl-faceSad">
+<path d="M160 288 q11 -10 22 0 M218 288 q11 -10 22 0" fill="none"></path>
+<path d="M186 308 q7 -7 14 0 q7 7 14 0" fill="none"></path>
+<g fill="#8cc4ee" stroke-width="4.5">
+<path d="M171 296 q-9 20 0 28 q9 -8 0 -28 Z"></path><path d="M229 296 q-9 20 0 28 q9 -8 0 -28 Z"></path>
+</g>
+</g>
+<g id="cl-faintFace">
+<path d="M162 276 l14 14 M176 276 l-14 14 M224 276 l14 14 M238 276 l-14 14" fill="none"></path>
+<path d="M188 308 q6 -5 12 0 q6 5 12 0" fill="none"></path>
+<path d="M113 290 Q84 270 70 232" fill="none"></path>
+</g>
+<g id="cl-faintHanky">
+<g transform="translate(104,204)">
+<path d="M0 0 C-20 -30 -50 -34 -70 -14 C-84 0 -104 -4 -118 -22 C-112 4 -120 26 -100 40 C-80 30 -64 44 -44 36 C-24 28 -12 18 0 4 Z" fill="#ffffff" stroke-width="4.5"></path>
+<path d="M-70 -14 C-62 0 -54 16 -44 36 C-58 34 -72 20 -80 -4 Z" fill="#d5dbe6" stroke-width="4"></path>
+<path d="M-40 2 q10 -8 17 2 q5 12 -7 15 q-13 3 -10 -17 Z" fill="#d9413a" stroke="none"></path>
+<circle cx="0" cy="2" r="5" fill="#fff6e8" stroke-width="4.5"></circle>
+</g>
+</g>
+
+<radialGradient id="dl-glowg" cx="50%" cy="50%" r="50%">
+<stop offset="0" stop-color="#ffd36b" stop-opacity="0.6"></stop>
+<stop offset="0.55" stop-color="#ffd36b" stop-opacity="0.28"></stop>
+<stop offset="1" stop-color="#ffd36b" stop-opacity="0"></stop>
+</radialGradient>
+<g id="dl-body">
+<path d="M600 150 L600 127" fill="none" stroke-width="5"></path>
+<circle cx="600" cy="118" r="9" fill="none" stroke-width="5"></circle>
+<path d="M506 282 Q486 290 476 270 M694 282 Q714 290 724 268" fill="none"></path>
+<ellipse cx="600" cy="262" rx="96" ry="100" fill="#f2705e"></ellipse>
+<path d="M612 163 Q694 196 695 262 Q694 330 612 361 Q664 318 664 262 Q664 204 612 163 Z" fill="#e25f4e" stroke="none"></path>
+<path d="M600 162 Q548 262 600 362 M600 162 Q652 262 600 362 M585 164 Q500 262 585 360 M615 164 Q700 262 615 360" fill="none" stroke="#b9473a" stroke-width="4"></path>
+<rect x="568" y="150" width="64" height="15" rx="5" fill="#7a4a2a"></rect>
+<rect x="574" y="357" width="52" height="13" rx="5" fill="#7a4a2a"></rect>
+<path d="M600 370 L600 380" fill="none" stroke-width="5"></path>
+<circle cx="600" cy="385" r="6" fill="#f5c04a" stroke-width="5"></circle>
+<path d="M591 391 h18 l5 30 h-28 Z" fill="#f5c04a" stroke-width="5"></path>
+</g>
+<g id="dl-glow"><circle cx="600" cy="262" r="175" fill="url(#dl-glowg)" stroke="none"></circle></g>
+<g id="dl-blush"><circle cx="545" cy="282" r="10" fill="#ffc2b5" stroke="none"></circle><circle cx="655" cy="282" r="10" fill="#ffc2b5" stroke="none"></circle></g>
+<g id="dl-dfGasp">
+<use href="#dl-blush"></use>
+<circle cx="568" cy="252" r="11" fill="#3b2f2a"></circle><circle cx="632" cy="252" r="11" fill="#3b2f2a"></circle>
+<circle cx="572" cy="248" r="3.5" fill="#fff" stroke="none"></circle><circle cx="636" cy="248" r="3.5" fill="#fff" stroke="none"></circle>
+<ellipse cx="600" cy="290" rx="9" ry="12" fill="#7a2a22" stroke-width="5"></ellipse>
+</g>
+<g id="dl-shock"><path d="M712 180 l16 -14 M722 206 l22 -4 M488 180 l-16 -14 M478 206 l-22 -4" fill="none" stroke="#e0a13a" stroke-width="6"></path></g>
+<g id="dl-dfHappy">
+<use href="#dl-blush"></use>
+<path d="M556 258 q12 -14 24 0 M620 258 q12 -14 24 0" fill="none"></path>
+<path d="M582 282 q18 20 36 0" fill="none"></path>
+</g>
+<g id="dl-dfVillain">
+<use href="#dl-blush"></use>
+<path d="M555 250 h26 a13 13 0 0 1 -26 0 Z M619 250 h26 a13 13 0 0 1 -26 0 Z" fill="#3b2f2a" stroke-width="4.5"></path>
+<path d="M554 234 l26 6 M620 232 l26 -10" fill="none"></path>
+<path d="M586 294 l26 -5" fill="none"></path>
+</g>
+<g id="dl-dfHearts">
+<use href="#dl-blush"></use>
+<path d="M0 9 C-20 -8 -8 -20 0 -8 C8 -20 20 -8 0 9 Z" transform="translate(568 254)" fill="#ffe0ea" stroke-width="5"></path>
+<path d="M0 9 C-20 -8 -8 -20 0 -8 C8 -20 20 -8 0 9 Z" transform="translate(632 254)" fill="#ffe0ea" stroke-width="5"></path>
+<path d="M586 284 q14 16 28 0 Z" fill="#7a2a22" stroke-width="5"></path>
+</g>
+</defs><g stroke="#3b2f2a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><use href="#dl-body"></use><g transform="translate(-18 0)"><use href="#dl-dfVillain"></use></g></g></svg>

@@ -14,6 +14,7 @@ export const PUBLIC_ROUTE_PATHS = Object.freeze({
   tropeDecoder: "/c-drama-fandom/trope-decoder/",
   sectDay: "/c-drama-fandom/fandom-games/sect-day/",
   qilinKeeper: "/c-drama-fandom/fandom-games/qilin-keeper/",
+  sayIt: "/c-drama-fandom/fandom-games/say-it/",
   cdramaMemeForge: "/memeforge/c-drama",
 });
 
@@ -90,6 +91,7 @@ export const PUBLIC_STATIC_ROUTES = Object.freeze([
   { ...editorial("/c-drama-fandom/fandom-games/", "0.9"), changefreq: "weekly" },
   editorial(PUBLIC_ROUTE_PATHS.sectDay, "0.9"),
   editorial(PUBLIC_ROUTE_PATHS.qilinKeeper, "0.9"),
+  editorial(PUBLIC_ROUTE_PATHS.sayIt, "0.9"),
   { ...editorial("/c-drama-fandom/vibing-now/", "0.9"), changefreq: "weekly" },
   editorial("/cdrama-fandom/vibing-now/field-journals/against-the-current/", "0.9"),
   editorial("/c-drama-fandom/vibing-now/where-the-mask-ends-episodes-1-16/", "0.9"),
