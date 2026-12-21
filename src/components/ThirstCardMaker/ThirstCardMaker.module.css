@@ -1,0 +1,89 @@
+.maker {
+  order: 5;
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+  padding: 0.9rem;
+  border: 1px solid rgba(224, 120, 154, 0.45);
+  border-radius: 14px;
+  background: rgba(255, 207, 224, 0.08);
+}
+
+.maker h3 {
+  margin: 0;
+  color: #e0789a;
+  font-size: 1rem;
+}
+
+.maker p {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+}
+
+.option {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: transparent;
+  cursor: pointer;
+}
+
+.option img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
+}
+
+.option[aria-checked='true'] {
+  border-color: #e0789a;
+  box-shadow: 0 0 0 2px rgba(224, 120, 154, 0.35);
+}
+
+.option:focus-visible {
+  outline: 2px solid #e0789a;
+  outline-offset: 2px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: #e0789a;
+  color: #fff;
+}
+
+.secondary {
+  border: 1px solid rgba(224, 120, 154, 0.6);
+  background: transparent;
+  color: #e0789a;
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

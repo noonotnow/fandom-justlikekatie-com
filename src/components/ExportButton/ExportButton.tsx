@@ -2,6 +2,7 @@ import type React from 'react';
 import type { StarOfDayData } from '../../hooks/useStarOfDay';
 import { useExportCard } from '../../hooks/useExportCard';
 import { Toast } from '../Toast/Toast';
+import { ThirstCardMaker } from '../ThirstCardMaker/ThirstCardMaker';
 import { useLocale } from '../../i18n/LocaleProvider';
 import styles from './ExportButton.module.css';
 
@@ -70,6 +71,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ rawData, onShareComp
               ? t('Spell Sheet and Publishing Grid are different files. Either action preserves the Collection Grid.', '氛围卡与发布用九宫格是不同文件。任一操作都会保留收藏中的九宫格。')
               : t('Waiting for all nine images; placeholders are blocked', '等待九张原图全部加载；不会导出占位图')}
         </p>
+        <ThirstCardMaker rawData={rawData} disabled={!imagesReady} onShareComplete={onShareComplete} />
       </div>
       {toastMessage && <Toast message={toastMessage} onClose={dismissToast} />}
     </>

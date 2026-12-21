@@ -265,6 +265,15 @@ for (const { engine, locale, width, height } of layoutCases) {
            await page.keyboard.press('Tab');
            await expect(control).toBeFocused();
          }
+         // The Thirst Card maker: one tab stop for the photo choice, then its two actions.
+         await page.keyboard.press('Tab');
+         await expect(actions.getByRole('radio', { checked: true })).toBeFocused();
+         for (const name of locale === 'en'
+           ? ['Share Thirst Card', 'Download Thirst Card']
+           : ['分享心动集换卡', '下载心动集换卡']) {
+           await page.keyboard.press('Tab');
+           await expect(actions.getByRole('button', { name, exact: true })).toBeFocused();
+         }
          await page.keyboard.press('Tab');
          await expect(page.locator('.daily-released-pack').getByRole('link', {
            name: locale === 'en' ? 'Explore this star’s released packs' : '探索这位演员的已发布氛围包',
