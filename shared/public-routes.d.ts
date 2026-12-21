@@ -19,6 +19,7 @@ export const PUBLIC_ROUTE_PATHS: Readonly<{
   vibeAtlasPacks: "/vibe-atlas/packs";
   vibeAtlasVeteranJournal: "/vibe-atlas/veteran-journal";
   tropeDecoder: "/c-drama-fandom/trope-decoder/";
+  legendaryMisprints: "/c-drama-fandom/legendary-misprints/";
   sectDay: "/c-drama-fandom/fandom-games/sect-day/";
   cdramaMemeForge: "/memeforge/c-drama";
 }>;

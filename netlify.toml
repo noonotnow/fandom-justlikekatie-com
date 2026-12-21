@@ -601,6 +601,16 @@ to = "/zh-cn/c-drama-fandom/trope-decoder/index.html"
 status = 200
 
 [[redirects]]
+from = "/c-drama-fandom/legendary-misprints"
+to = "/c-drama-fandom/legendary-misprints/index.html"
+status = 200
+
+[[redirects]]
+from = "/zh-cn/c-drama-fandom/legendary-misprints"
+to = "/zh-cn/c-drama-fandom/legendary-misprints/index.html"
+status = 200
+
+[[redirects]]
 from = "/zh-cn/c-drama-fandom/vibing-now/lin-jinqi-pack-vote"
 to = "/zh-cn/c-drama-fandom/vibing-now/lin-jinqi-pack-vote/index.html"
 status = 200

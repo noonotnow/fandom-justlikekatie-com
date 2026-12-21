@@ -1,0 +1,73 @@
+/* Legendary Misprints: the Oops Hall of Fame. Shares the fandom guide styles. */
+.lang-switch {
+  align-items: center;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  flex: none;
+  gap: 10px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.lang-switch a, .lang-switch span { font-size: 13px; }
+
+.oops { padding-bottom: clamp(40px, 6vw, 80px); }
+.oops-hero h1 em {
+  background: linear-gradient(90deg, #ff8fc0, #ffd86b, #8fe8c0, #8fcbff, #c39cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.oops-exhibit {
+  align-items: start;
+  display: grid;
+  gap: clamp(24px, 4vw, 56px);
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  margin: clamp(40px, 6vw, 88px) auto 0;
+  max-width: 1120px;
+  padding: 0 clamp(18px, 4vw, 40px);
+  scroll-margin-top: 90px;
+}
+.oops-exhibit:nth-of-type(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); }
+.oops-exhibit:nth-of-type(even) .oops-card { order: 2; }
+
+.oops-card {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  margin: 0;
+}
+.oops-card img {
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(160, 110, 220, 0.28);
+  height: auto;
+  width: 100%;
+}
+
+.oops-story h2 { margin-top: 6px; }
+.oops-origin {
+  border-left: 4px solid #e8487a;
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.45;
+  padding-left: 14px;
+}
+.oops-story blockquote {
+  font-style: italic;
+  margin: 18px 0;
+}
+
+.oops-how {
+  margin: clamp(48px, 7vw, 96px) auto 0;
+  max-width: 760px;
+  padding: 0 clamp(18px, 4vw, 40px);
+  text-align: center;
+}
+.oops-how .hero__actions { justify-content: center; }
+
+@media (max-width: 760px) {
+  .oops-exhibit,
+  .oops-exhibit:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); }
+  .oops-exhibit:nth-of-type(even) .oops-card { order: 0; }
+  .oops-card { margin: 0 auto; max-width: 420px; }
+}

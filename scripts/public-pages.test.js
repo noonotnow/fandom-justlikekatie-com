@@ -575,6 +575,7 @@ test("robots and sitemap expose only intended public surfaces", () => {
     "https://fandom.justlikekatie.com/c-drama-fandom/archetypes/black-bellied-vs-white-cut-black/",
     "https://fandom.justlikekatie.com/c-drama-fandom/archetypes/white-moonlight-vs-cinnabar-mole/",
     "https://fandom.justlikekatie.com/c-drama-fandom/trope-decoder/",
+    "https://fandom.justlikekatie.com/c-drama-fandom/legendary-misprints/",
     "https://fandom.justlikekatie.com/c-drama-fandom/fandom-games/",
     "https://fandom.justlikekatie.com/c-drama-fandom/fandom-games/sect-day/",
     "https://fandom.justlikekatie.com/c-drama-fandom/fandom-games/qilin-keeper/",
