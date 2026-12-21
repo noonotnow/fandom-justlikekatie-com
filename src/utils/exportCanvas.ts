@@ -7,6 +7,7 @@ import { spellFromResults } from './publicSpell';
 import type { StarOfDayData, RankedBatch } from '../hooks/useStarOfDay';
 import { getLocale, translate } from '../i18n/locale';
 import { coverSourceRect, focalPointFor, type FocalPoint } from './focalPoints';
+import { spellChips, type SpellChip } from '../data/spellGlossary';
 
 const EXPORT_FONT_STACK = '"Inter", "Noto Sans SC", sans-serif';
 const CJK_FONT_SAMPLE = '氛围图鉴今日之星爱情故事，来源（原始记录）';
@@ -144,7 +145,7 @@ function hashStringToUint(str: string): number {
   return hash >>> 0;
 }
 
-function hexToRgba(hex: string, alpha: number): string {
+export function hexToRgba(hex: string, alpha: number): string {
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec((hex || '').trim());
   if (!m) return `rgba(201,169,110,${alpha})`;
   const r = parseInt(m[1], 16);
@@ -167,7 +168,7 @@ function countDistinctSourcesClient(results: Array<{ source?: string }> | undefi
 // can recentre on the face without changing each draw call's arguments.
 const imageFocus = new WeakMap<HTMLImageElement, FocalPoint>();
 
-async function loadProxiedImage(originalUrl: string): Promise<HTMLImageElement | null> {
+export async function loadProxiedImage(originalUrl: string): Promise<HTMLImageElement | null> {
   if (!originalUrl) return null;
   const [img, focus] = await Promise.all([
     new Promise<HTMLImageElement | null>((resolve) => {
@@ -185,7 +186,7 @@ async function loadProxiedImage(originalUrl: string): Promise<HTMLImageElement |
   return img;
 }
 
-function loadLocalImage(path: string): Promise<HTMLImageElement | null> {
+export function loadLocalImage(path: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     if (!path) { resolve(null); return; }
     const img = new Image();
@@ -197,7 +198,7 @@ function loadLocalImage(path: string): Promise<HTMLImageElement | null> {
 
 // ── Canvas drawing helpers ─────────────────────────────────────────
 
-function drawCoverImageRounded(
+export function drawCoverImageRounded(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   x: number, y: number, w: number, h: number, r: number,
@@ -454,7 +455,7 @@ function drawSourceCreditLines(
   });
 }
 
-function localizedCaption(en: string, zh: string): string {
+export function localizedCaption(en: string, zh: string): string {
   if (getLocale() !== 'zh-CN') return translate(en, zh) || en || zh;
   if (zh && (zh !== en || /[\p{Script=Han}]/u.test(zh))) return zh;
   return en ? `原始英文：${en}` : '';
@@ -682,7 +683,7 @@ function formatEditionCode(dateStr: string, rankNum: number): string {
   return '#' + mmdd + '-' + pad2(rankNum);
 }
 
-function editionCodeTagText(dateStr: string, rankNum: number, tier: string): string {
+export function editionCodeTagText(dateStr: string, rankNum: number, tier: string): string {
   const code = formatEditionCode(dateStr, rankNum);
   if (tier === 'misprint') return code + translate(' · misprint', ' · 错版');
   if (tier === 'legendary') return code + translate(' · relic-class', ' · 传说级');
@@ -838,7 +839,7 @@ async function createExportArtifact(
   return { blob, file: new File([blob], fileName, { type: 'image/png' }), fileName };
 }
 
-function downloadExportArtifact(artifact: ExportArtifact): void {
+export function downloadExportArtifact(artifact: ExportArtifact): void {
   const objectUrl = URL.createObjectURL(artifact.blob);
   const a = document.createElement('a');
   a.href = objectUrl;
@@ -873,7 +874,160 @@ export function buildExportPayload(data: StarOfDayData): ExportPayload {
   };
 }
 
-// ── Full export canvas (1080×1350) ─────────────────────────────────
+// ── Full export canvas: the Spell Sheet (1080×1350) ────────────────
+//
+// The cute Thirst Trap Trading Cards look: cream paper, pink and actor-accent
+// glows, the spell as ingredient chips, the nine cards in a foil frame, and a
+// mascot sticker. The attribution footer keeps its fixed layout and
+// typography (see LEGACY_FOOTER_LAYOUTS) so source credits stay legible.
+
+const SPELL_INK = '#3b2f3a';
+const SPELL_PINK = '#e0789a';
+const SPELL_PINK_DEEP = '#d9577f';
+const SPELL_MUTED = '#7d6a77';
+const SPELL_PAPER = '#fff6ee';
+const CUTE_FONT_STACK = `"VA Fredoka", ${EXPORT_FONT_STACK}`;
+const HAND_FONT_STACK = `"VA Caveat", ${EXPORT_FONT_STACK}`;
+const SPELL_MASCOT_PATH = '/assets/c-drama-fandom/say-it/deng-hearts.svg';
+
+let cuteFontsPromise: Promise<void> | null = null;
+
+/** Latin display fonts for the cute exports. Missing fonts fall back quietly. */
+export function loadCuteExportFonts(): Promise<void> {
+  if (!cuteFontsPromise) {
+    cuteFontsPromise = (async () => {
+      if (typeof FontFace === 'undefined' || typeof document === 'undefined') return;
+      const faces = [
+        new FontFace('VA Fredoka', 'url(/fonts/vibe-atlas-fredoka.woff2) format("woff2")', { weight: '300 700' }),
+        new FontFace('VA Caveat', 'url(/fonts/vibe-atlas-caveat.woff2) format("woff2")', { weight: '400 700' }),
+      ];
+      await Promise.all(faces.map(async face => {
+        try {
+          document.fonts.add(await face.load());
+        } catch {
+          // Display fonts are decoration; the Inter/Noto stack still renders.
+        }
+      }));
+    })();
+  }
+  return cuteFontsPromise;
+}
+
+export function roundedRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export function foilGradient(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, accent: string): CanvasGradient {
+  const foil = ctx.createLinearGradient(x, y, x + w, y + h);
+  foil.addColorStop(0, '#ffd1e0');
+  foil.addColorStop(0.25, '#ffe9a8');
+  foil.addColorStop(0.42, '#fff7e6');
+  foil.addColorStop(0.6, accent);
+  foil.addColorStop(0.8, '#ffd1e0');
+  foil.addColorStop(1, '#ffe9a8');
+  return foil;
+}
+
+export function paintCutePaper(ctx: CanvasRenderingContext2D, width: number, height: number, accent: string): void {
+  ctx.fillStyle = SPELL_PAPER;
+  ctx.fillRect(0, 0, width, height);
+  const pink = ctx.createRadialGradient(width * 0.15, height * 0.05, 20, width * 0.15, height * 0.05, width * 0.62);
+  pink.addColorStop(0, 'rgba(255,207,224,0.95)');
+  pink.addColorStop(1, 'rgba(255,207,224,0)');
+  ctx.fillStyle = pink;
+  ctx.fillRect(0, 0, width, height);
+  const glow = ctx.createRadialGradient(width * 0.9, height * 0.96, 20, width * 0.9, height * 0.96, width * 0.6);
+  glow.addColorStop(0, hexToRgba(accent, 0.45));
+  glow.addColorStop(1, hexToRgba(accent, 0));
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = hexToRgba('#f6a5be', 0.9);
+  ctx.font = `400 40px ${CUTE_FONT_STACK}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('✦', 86, 190);
+  ctx.font = `400 28px ${CUTE_FONT_STACK}`;
+  ctx.fillText('✧', width - 88, 150);
+  ctx.fillText('♡', 66, 720);
+}
+
+/** The attribution footer in readable ink on the light paper. */
+function cuteFooterColors(accent: string): ExportCardColors {
+  return {
+    bg: SPELL_PAPER,
+    bgCard: '#fffdf9',
+    text: SPELL_INK,
+    // Source credits keep the established neutral grey (legible on the paper).
+    textMuted: '#6b6b6b',
+    textDim: '#6e5a68',
+    textDarker: '#6b6b6b',
+    gold: SPELL_PINK_DEEP,
+    accent,
+  };
+}
+
+function drawSpellChips(
+  ctx: CanvasRenderingContext2D,
+  chips: SpellChip[],
+  centerX: number,
+  top: number,
+  maxWidth: number,
+  showGloss: boolean,
+  measureOnly = false,
+): number {
+  const wordFont = `600 30px ${CUTE_FONT_STACK}`;
+  const glossFont = `400 16px ${CUTE_FONT_STACK}`;
+  const gap = 12;
+  const padX = 18;
+  const chipH = showGloss ? 66 : 50;
+  const sized = chips.slice(0, 8).map(chip => {
+    ctx.font = wordFont;
+    const wordW = ctx.measureText(chip.word).width;
+    ctx.font = glossFont;
+    const glossW = showGloss && chip.gloss ? ctx.measureText(chip.gloss).width : 0;
+    return { ...chip, width: Math.min(maxWidth, Math.max(wordW, glossW) + padX * 2) };
+  });
+  // Wrap chips into at most two centred rows.
+  const rows: typeof sized[] = [[]];
+  let rowW = 0;
+  for (const chip of sized) {
+    const next = rowW + (rows[rows.length - 1].length ? gap : 0) + chip.width;
+    if (next > maxWidth && rows[rows.length - 1].length) {
+      if (rows.length === 2) break;
+      rows.push([]);
+      rowW = 0;
+    }
+    rows[rows.length - 1].push(chip);
+    rowW += (rows[rows.length - 1].length > 1 ? gap : 0) + chip.width;
+  }
+  if (measureOnly) return rows.length * chipH + (rows.length - 1) * 10;
+  rows.forEach((row, rowIndex) => {
+    const total = row.reduce((sum, chip) => sum + chip.width, 0) + gap * (row.length - 1);
+    let x = centerX - total / 2;
+    const y = top + rowIndex * (chipH + 10);
+    for (const chip of row) {
+      roundedRectPath(ctx, x, y, chip.width, chipH, 18);
+      ctx.fillStyle = '#fff0f4';
+      ctx.fill();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = SPELL_INK;
+      ctx.font = wordFont;
+      ctx.fillText(truncateCanvasText(ctx, chip.word, chip.width - padX), x + chip.width / 2, y + (showGloss ? 34 : 36));
+      if (showGloss && chip.gloss) {
+        ctx.font = glossFont;
+        ctx.fillStyle = SPELL_MUTED;
+        ctx.fillText(truncateCanvasText(ctx, chip.gloss, chip.width - 12), x + chip.width / 2, y + 56);
+      }
+      x += chip.width + gap;
+    }
+  });
+  return rows.length * chipH + (rows.length - 1) * 10;
+}
 
 async function renderFullExportCanvas(payload: ExportPayload): Promise<HTMLCanvasElement> {
   const results = payload.chosen?.results?.slice(0, 12) ?? [];
@@ -887,6 +1041,7 @@ async function renderFullExportCanvas(payload: ExportPayload): Promise<HTMLCanva
   const rows = 3;
   const dateStr = payload.date;
   const tier = classifyEditionTier(payload.chosen);
+  const isZh = getLocale() === 'zh-CN';
   const actorName = localizedCaption(payload.actorNameEn, payload.actorName);
   const vibeLabel = localizedCaption(payload.vibeLabelEn, payload.vibeLabel);
   const editionStamp = buildEditionStampLine(
@@ -896,123 +1051,107 @@ async function renderFullExportCanvas(payload: ExportPayload): Promise<HTMLCanva
   const editionCodeTag = editionCodeTagText(dateStr, editionStamp.rankNum, tier);
   const microCopy = pickMicroCopyLine(dateStr, tier);
 
-  await loadExportCardFonts();
+  await Promise.all([loadExportCardFonts(), loadCuteExportFonts()]);
 
   const imagesPromise = Promise.all(results.map((r) => loadProxiedImage(r.thumbnail)));
+  const mascotPromise = loadLocalImage(SPELL_MASCOT_PATH);
 
-  const colors = readExportCardColors(payload.accentColor);
-  const accentColor = colors.accent;
-
+  const accent = readExportCardColors(payload.accentColor).accent;
   const canvas = document.createElement('canvas');
   canvas.width = EXPORT_CARD_W;
   canvas.height = EXPORT_CARD_H;
   const ctx = canvas.getContext('2d')!;
-
   const PAD = 64;
   const contentW = EXPORT_CARD_W - PAD * 2;
-
-  // Background + radial glow
-  ctx.fillStyle = colors.bg;
-  ctx.fillRect(0, 0, EXPORT_CARD_W, EXPORT_CARD_H);
-  const glow = ctx.createRadialGradient(
-    EXPORT_CARD_W / 2, 260, 40,
-    EXPORT_CARD_W / 2, 260, 620,
-  );
-  glow.addColorStop(0, hexToRgba(accentColor, 0.16));
-  glow.addColorStop(1, hexToRgba(accentColor, 0));
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, EXPORT_CARD_W, EXPORT_CARD_H);
-
-  ctx.textAlign = 'center';
   const cx = EXPORT_CARD_W / 2;
-  let y = PAD - 8;
 
-  // 1. Series label
-  y += 34;
-  ctx.font = `600 24px ${EXPORT_FONT_STACK}`;
-  ctx.fillStyle = colors.gold;
-  ctx.fillText(payload.editorial
-    ? getLocale() === 'zh-CN'
-      ? `氛围图鉴 · ${payload.editorial.mode === 'event' ? '同场精选' : '主题精选'}`
-      : `VIBE ATLAS · ${payload.editorial.mode === 'event' ? 'EVENT SET' : 'COMPILED SET'}`
-    : translate('Today’s Vibe Atlas', '今日氛围图鉴'), cx, y);
+  paintCutePaper(ctx, EXPORT_CARD_W, EXPORT_CARD_H, accent);
+  ctx.textAlign = 'center';
 
-  // 1b. Edition catalog code
-  y += 26;
+  // 1. Kicker + edition code
+  let y = 66;
+  ctx.font = `600 22px ${CUTE_FONT_STACK}`;
+  ctx.fillStyle = SPELL_PINK;
+  const kicker = payload.editorial
+    ? isZh
+      ? `✦ 氛围咒语卡 · ${payload.editorial.mode === 'event' ? '同场精选' : '主题精选'} ✦`
+      : `✦ SPELL SHEET · ${payload.editorial.mode === 'event' ? 'EVENT SET' : 'COMPILED SET'} ✦`
+    : translate('✦ SPELL SHEET ✦', '✦ 氛围咒语卡 ✦');
+  drawLetterSpacedText(ctx, kicker, cx, y, isZh ? 2 : 5);
+  y += 28;
   ctx.font = '600 15px "Inter", monospace';
-  ctx.fillStyle = hexToRgba(colors.gold, 0.8);
+  ctx.fillStyle = hexToRgba(SPELL_PINK_DEEP, 0.7);
   drawLetterSpacedText(ctx, editionCodeTag, cx, y, 2);
 
-  // 2. Title
-  y += 56;
-  ctx.font = `700 46px ${EXPORT_FONT_STACK}`;
-  ctx.fillStyle = colors.text;
-  ctx.fillText(translate('🔮 Star of the Day · Vibe Grid', '🔮 今日之星 · 氛围格子'), cx, y);
+  // 2. Today's star
+  y += 52;
+  ctx.font = `600 32px ${CUTE_FONT_STACK}`;
+  ctx.fillStyle = SPELL_MUTED;
+  const starLine = isZh
+    ? `今日之星：${payload.actorName || actorName}`
+    : `today's star: ${[payload.actorNameEn, payload.actorName].filter(Boolean).join(' · ')}`;
+  drawCenteredText(ctx, starLine, cx, y, contentW);
 
-  // 3. Actor name
-  if (actorName) {
-    y += 58;
-    ctx.font = `700 40px ${EXPORT_FONT_STACK}`;
-    ctx.fillStyle = accentColor;
-    drawCenteredText(ctx, actorName, cx, y, contentW);
+  // 3. Vibe
+  y += 66;
+  ctx.font = `600 ${isZh ? 54 : 58}px ${CUTE_FONT_STACK}`;
+  ctx.fillStyle = SPELL_PINK_DEEP;
+  drawCenteredText(ctx, (payload.vibeEmoji ? payload.vibeEmoji + ' ' : '') + vibeLabel, cx, y, contentW);
+
+  // 4. Subtitle
+  const vibeSubtitle = localizedCaption(payload.vibeSubtitleEn, payload.vibeSubtitle);
+  if (vibeSubtitle) {
+    y += 44;
+    ctx.font = `400 24px ${CUTE_FONT_STACK}`;
+    ctx.fillStyle = SPELL_MUTED;
+    const subLines = boundedWrappedLines(ctx, vibeSubtitle, contentW - 40, 2);
+    subLines.forEach((line, i) => drawCenteredText(ctx, line, cx, y + i * 30, contentW - 40));
+    y += (Math.min(subLines.length, 2) - 1) * 30;
   }
 
-  // 4. Vibe name
-  if (vibeLabel) {
-    y += 46;
-    ctx.font = `600 30px ${EXPORT_FONT_STACK}`;
-    ctx.fillStyle = colors.text;
-    drawCenteredText(ctx, (payload.vibeEmoji ? payload.vibeEmoji + ' ' : '') + vibeLabel, cx, y, contentW);
-  }
-
-  // 5. Search phrase: the real spell, never an internal manifest marker.
+  // 5. The spell, as it was cast, with English glosses for English readers.
   const spell = payload.chosen
     ? spellFromResults((payload.chosen.results || []) as ReadonlyArray<{ batchKey?: string | null }>, payload.chosen.query)
     : '';
   if (spell) {
-    y += 44;
-    ctx.font = `400 24px ${EXPORT_FONT_STACK}`;
-    ctx.fillStyle = colors.textMuted;
-    const searchText = translate(
-      `🔍 Original search: ${spell}`,
-      `🔍 检索词（原始搜索）：${spell}`,
-    );
-    const spellLines = boundedWrappedLines(ctx, searchText, contentW - 40, 2);
-    spellLines.forEach((line, i) => {
-      drawCenteredText(ctx, line, cx, y + i * 32, contentW - 40);
-    });
-    y += (Math.min(spellLines.length, 2) - 1) * 32;
+    const chips = spellChips(spell, { zh: payload.actorName, en: payload.actorNameEn });
+    const showGloss = !isZh && chips.some(chip => chip.gloss);
+    const boxTop = y + 26;
+    const boxX = PAD + 24;
+    const boxW = contentW - 48;
+    // Measure first so the dashed box hugs the chips.
+    const chipsH = drawSpellChips(ctx, chips, cx, 0, boxW - 40, showGloss, true);
+    const boxH = 54 + chipsH + 18;
+    roundedRectPath(ctx, boxX, boxTop, boxW, boxH, 26);
+    ctx.fillStyle = '#fffdf9';
+    ctx.fill();
+    ctx.save();
+    ctx.setLineDash([10, 8]);
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#f4b6c9';
+    ctx.stroke();
+    ctx.restore();
+    ctx.font = `600 16px ${CUTE_FONT_STACK}`;
+    ctx.fillStyle = SPELL_PINK;
+    drawLetterSpacedText(ctx, translate('✦ THE SPELL WE CAST ✦', '✦ 本期咒语 ✦'), cx, boxTop + 34, isZh ? 2 : 4);
+    drawSpellChips(ctx, chips, cx, boxTop + 50, boxW - 40, showGloss);
+    y = boxTop + boxH;
   }
 
-  // 6. Subtitle
-  const vibeSubtitle = localizedCaption(payload.vibeSubtitleEn, payload.vibeSubtitle);
-  if (vibeSubtitle) {
-    y += 40;
-    ctx.font = `400 22px ${EXPORT_FONT_STACK}`;
-    ctx.fillStyle = colors.textDim;
-    const subLines = boundedWrappedLines(ctx, vibeSubtitle, contentW - 40, 2);
-    subLines.forEach((line, i) => {
-      drawCenteredText(ctx, line, cx, y + i * 30, contentW - 40);
-    });
-    y += (Math.min(subLines.length, 2) - 1) * 30;
-  }
-
-  // 7. Standard 3×3 or bounded Event 4×3 image composition
+  // 6. Nine (or twelve) cards in a foil frame.
   const footerZoneH = LEGACY_FOOTER_LAYOUTS.portrait.zoneHeight;
-  const gridTop = y + 36;
-  const gridBottom = EXPORT_CARD_H - footerZoneH;
-  const gridGap = 12;
-  const gridAvailW = contentW;
-  const gridAvailH = gridBottom - gridTop;
-  let tileSize = Math.min(
-    (gridAvailW - gridGap * (cols - 1)) / cols,
-    (gridAvailH - gridGap * (rows - 1)) / rows,
-  );
-  tileSize = Math.max(tileSize, 40);
-  const gridW = tileSize * cols + gridGap * (cols - 1);
-  const gridH = tileSize * rows + gridGap * (rows - 1);
+  const gridTop = y + 30;
+  const gridBottom = EXPORT_CARD_H - footerZoneH - 40;
+  const frame = 12;
+  const gridGap = 10;
+  const tileSize = Math.max(40, Math.min(
+    (contentW - 120 - frame * 2 - gridGap * (cols - 1)) / cols,
+    (gridBottom - gridTop - frame * 2 - gridGap * (rows - 1)) / rows,
+  ));
+  const gridW = tileSize * cols + gridGap * (cols - 1) + frame * 2;
+  const gridH = tileSize * rows + gridGap * (rows - 1) + frame * 2;
   const gridX = (EXPORT_CARD_W - gridW) / 2;
-  const gridY = gridTop + Math.max(0, (gridAvailH - gridH) / 2);
+  const gridY = gridTop + Math.max(0, (gridBottom - gridTop - gridH) / 2);
 
   const images = await imagesPromise;
   if (images.length !== results.length || images.some((image) => !image)) {
@@ -1021,27 +1160,61 @@ async function renderFullExportCanvas(payload: ExportPayload): Promise<HTMLCanva
       '分享卡无法载入全部九张已批准的图片，没有导出文件。',
     ));
   }
+  ctx.save();
+  ctx.translate(gridX + gridW / 2, gridY + gridH / 2);
+  ctx.rotate(-Math.PI / 180);
+  ctx.translate(-(gridX + gridW / 2), -(gridY + gridH / 2));
+  ctx.shadowColor = 'rgba(201,123,150,0.35)';
+  ctx.shadowBlur = 36;
+  ctx.shadowOffsetY = 16;
+  roundedRectPath(ctx, gridX, gridY, gridW, gridH, 34);
+  ctx.fillStyle = foilGradient(ctx, gridX, gridY, gridW, gridH, accent);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const idx = row * cols + col;
-      const tx = gridX + col * (tileSize + gridGap);
-      const ty = gridY + row * (tileSize + gridGap);
-      const img = images[idx];
-      drawCoverImageRounded(ctx, img!, tx, ty, tileSize, tileSize, 14);
+      const tx = gridX + frame + col * (tileSize + gridGap);
+      const ty = gridY + frame + row * (tileSize + gridGap);
+      drawCoverImageRounded(ctx, images[idx]!, tx, ty, tileSize, tileSize, 18);
     }
   }
+  ctx.restore();
 
-  // 8. Sources
+  // 7. Mascot sticker + handwritten note.
+  const mascot = await mascotPromise;
+  if (mascot) {
+    const size = 150;
+    ctx.save();
+    ctx.translate(gridX + gridW - 30, gridY + gridH - 60);
+    ctx.rotate((8 * Math.PI) / 180);
+    ctx.shadowColor = 'rgba(0,0,0,0.12)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 6;
+    ctx.drawImage(mascot, -size / 2, -size / 2, size, size * (mascot.naturalHeight / (mascot.naturalWidth || 1) || 1));
+    ctx.restore();
+  }
+  // Handwritten note beside the grid (drawn upright so it stays in bounds).
+  ctx.font = `600 34px ${HAND_FONT_STACK}`;
+  ctx.fillStyle = SPELL_PINK_DEEP;
+  ctx.textAlign = 'center';
+  const noteLines = [translate(`${results.length} cards`, '召唤了'), translate('summoned ♡', `${results.length} 张卡 ♡`)];
+  const noteW = Math.max(...noteLines.map(line => ctx.measureText(line).width));
+  const noteX = Math.max(noteW / 2 + 12, gridX - noteW / 2 - 14);
+  noteLines.forEach((line, i) => ctx.fillText(line, noteX, gridY + gridH - 130 + i * 34));
+
+  // 8. Attribution footer (fixed layout) in readable ink.
   const sourceNames: string[] = [];
   results.forEach((r) => {
     if (r.source && !sourceNames.includes(r.source)) sourceNames.push(r.source);
   });
+  ctx.textAlign = 'center';
   drawLegacyFooter(
     ctx, 'portrait', EXPORT_CARD_H, contentW, cx,
-    sourceNames, editionStamp.text, microCopy, colors,
+    sourceNames, editionStamp.text, microCopy, cuteFooterColors(accent),
   );
 
-  // 10. Tier badge overlay
+  // 9. Tier badge overlay
   await compositeBadge(canvas, ctx, payload.badgeTier || tier);
 
   return canvas;
