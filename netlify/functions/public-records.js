@@ -14,6 +14,7 @@ import {
   RELEASED_PACK_PATH,
 } from "./lib/released-pack-catalog.js";
 import { ACTOR_PACKS } from "./lib/actor-packs.js";
+import { readReleasedPackCatalogForPublicPage } from "./lib/released-pack-catalog-snapshot.js";
 import { ELIGIBILITY_STORE } from "./lib/actor-eligibility.js";
 import {
   PUBLIC_CHINESE_LOCALE,
@@ -381,10 +382,15 @@ export function createPublicRecordsHandler({
     const directory = publicActorDirectory(manifests);
 
     if (parts[1] === "packs") {
-      const releaseCatalog = await buildReleaseCatalog(
-        getStore(eligibilityStoreName, context),
-        { publicationStore, actorPacks },
-      );
+      const { catalog: releaseCatalog } = await readReleasedPackCatalogForPublicPage({
+        context,
+        getStore,
+        actorPacks,
+        build: () => buildReleaseCatalog(
+          getStore(eligibilityStoreName, context),
+          { publicationStore, actorPacks },
+        ),
+      });
       if (!releaseCatalog.complete || releaseCatalog.indexingComplete === false) {
         return inventoryUnavailable(isChinese, true);
       }

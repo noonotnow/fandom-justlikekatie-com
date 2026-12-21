@@ -2,20 +2,28 @@ import { getBlobStore } from "./lib/blob-store.js";
 import { ELIGIBILITY_STORE } from "./lib/actor-eligibility.js";
 import { publicReleasedPack, releasedPackCatalog } from "./lib/released-pack-catalog.js";
 import { json } from "./lib/public-auth.js";
+import { ACTOR_PACKS } from "./lib/actor-packs.js";
+import { readReleasedPackCatalogForPublicPage } from "./lib/released-pack-catalog-snapshot.js";
 
 export function createReleasedPackDirectoryHandler({
   getStore = getBlobStore,
   buildReleaseCatalog = releasedPackCatalog,
+  actorPacks = ACTOR_PACKS,
 } = {}) {
   return async (request, context) => {
     if (request.method !== "GET") {
       return json(405, { error: "Method not allowed." }, { Allow: "GET" });
     }
     try {
-      const catalog = await buildReleaseCatalog(
-        getStore(ELIGIBILITY_STORE, context),
-        { publicationStore: getStore("star-of-day", context) },
-      );
+      const { catalog } = await readReleasedPackCatalogForPublicPage({
+        context,
+        getStore,
+        actorPacks,
+        build: () => buildReleaseCatalog(
+          getStore(ELIGIBILITY_STORE, context),
+          { publicationStore: getStore("star-of-day", context) },
+        ),
+      });
       if (!catalog.complete || !catalog.indexingComplete) {
         return json(503, { error: "The public pack directory is temporarily unavailable." });
       }

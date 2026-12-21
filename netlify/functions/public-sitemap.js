@@ -8,6 +8,7 @@ import { ACTOR_PACKS } from "./lib/actor-packs.js";
 import { ELIGIBILITY_STORE } from "./lib/actor-eligibility.js";
 import { isIndexableReleasedPack, releasedPackCatalog } from "./lib/released-pack-catalog.js";
 import { releasedPackActorSlug, RELEASED_PACK_PATH } from "./lib/released-pack-catalog.js";
+import { readReleasedPackCatalogForPublicPage } from "./lib/released-pack-catalog-snapshot.js";
 
 const xmlEscape = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
 
@@ -80,10 +81,15 @@ export function createPublicSitemapHandler({
         return sitemapResponse(PUBLIC_SITEMAP_STATIC_PATHS, "release-history-unavailable");
       }
 
-      const releaseCatalog = await buildReleaseCatalog(
-        getStore(eligibilityStoreName, context),
-        { publicationStore, actorPacks },
-      );
+      const { catalog: releaseCatalog } = await readReleasedPackCatalogForPublicPage({
+        context,
+        getStore,
+        actorPacks,
+        build: () => buildReleaseCatalog(
+          getStore(eligibilityStoreName, context),
+          { publicationStore, actorPacks },
+        ),
+      });
       if (!releaseCatalog.complete || releaseCatalog.indexingComplete === false) {
         return sitemapResponse(PUBLIC_SITEMAP_STATIC_PATHS, "release-catalog-incomplete");
       }
