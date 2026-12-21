@@ -466,7 +466,7 @@ for (const engine of BROWSER_ENGINES) {
         }) });
       });
       await gotoTestPage(page, `${origin}/vibe-atlas?view=builder&source=archive`, { waitUntil: 'domcontentloaded' });
-      const retry = page.getByRole('button', { name: 'Retry actor directory' });
+      const retry = page.getByRole('button', { name: 'Find more stars' });
       const selector = page.getByRole('combobox', { name: 'Browse published actor' });
       for (const value of ['not-a-date', new Date(start - 1).toISOString(),
         new Date(start + 45_000).toISOString(), new Date(start + 61_000).toISOString()]) {
@@ -729,19 +729,24 @@ for (const engine of BROWSER_ENGINES) {
       await gotoTestPage(page, `${origin}/vibe-atlas?view=builder&source=archive`, { waitUntil: 'domcontentloaded' });
       await page.getByText('18 public Archive images match this lens').waitFor();
       await seedSavedCollection(page);
-      await page.getByRole('button', { name: 'Retry actor directory' }).waitFor();
+      await page.getByRole('button', { name: 'Find more stars' }).waitFor();
       failDirectory = false;
-      await page.getByRole('button', { name: 'Retry actor directory' }).click();
+      await page.getByRole('button', { name: 'Find more stars' }).click();
       const selector = page.getByRole('combobox', { name: 'Browse published actor' });
       await selector.locator('option[value="older-actor"]').waitFor({ state: 'attached' });
-      await page.getByRole('button', { name: 'Retry actor directory' }).waitFor();
+      await page.getByRole('button', { name: 'Find more stars' }).waitFor();
       assert.equal(await page.getByText('The actor directory is partial; some public actors could not be verified.').count(), 0,
         'fans never see directory verification internals');
       assert.equal(await page.getByText(/Manifest verification/).count(), 0);
       assert.equal(await selector.locator('option[value="collection-only-actor"]').count(), 0);
       partialDirectory = false;
-      await page.getByRole('button', { name: 'Retry actor directory' }).click();
-      await page.getByRole('button', { name: 'Retry actor directory' }).waitFor({ state: 'detached' });
+      await page.getByRole('button', { name: 'Find more stars' }).click();
+      // Fans see no directory status copy, so wait on the completed-directory signal itself.
+      await waitForCondition(async () => page.evaluate(() => (window as unknown as {
+        archiveDiscoveryEvents: { name: string; data?: Record<string, string | number | boolean> }[];
+      }).archiveDiscoveryEvents.some(event => event.name === 'archive_actor_directory_ready' && event.data?.result === 'verified')),
+      'directory should complete after retry');
+      await page.getByRole('button', { name: 'Find more stars' }).waitFor({ state: 'detached' });
       const events = () => page.evaluate(() => (window as unknown as {
         archiveDiscoveryEvents: { name: string; data: Record<string, string | number | boolean> }[];
       }).archiveDiscoveryEvents);

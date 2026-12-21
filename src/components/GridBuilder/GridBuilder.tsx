@@ -785,7 +785,7 @@ export const GridBuilder: React.FC<Props> = ({
       )}</p>}
       {publicArchive.directoryError && <p role="alert">{localizedPublicArchiveMessage(publicArchive.directoryError, locale)}</p>}
       {!publicArchive.directoryLoading && !publicArchive.directoryComplete && (
-        <button type="button" disabled={publicArchive.directoryRetryWaiting} onClick={publicArchive.retryDirectory}>{tr('Retry actor directory', '重试演员目录')}</button>
+        <button type="button" disabled={publicArchive.directoryRetryWaiting} onClick={publicArchive.retryDirectory}>{showOperatorDetails ? tr('Retry actor directory', '重试演员目录') : tr('Find more stars', '查找更多演员')}</button>
       )}
     </section>
   ) : null;
