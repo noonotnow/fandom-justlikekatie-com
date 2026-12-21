@@ -92,7 +92,9 @@ export const GridItem: React.FC<GridItemProps> = ({
         onSaveChange={onSaveChange}
       />
       {showSourceTitle && <h3 className={styles.title}>{title}</h3>}
-      {publisher && <p className={styles.publisher}>{showSourceTitle ? publisher : t(`via ${publisherSite(publisher)}`, `来源：${publisherSite(publisher)}`)}</p>}
+      {publisher && (showSourceTitle
+        ? <p className={styles.publisher}>{publisher}</p>
+        : <p className={styles.credit}>{t(`via ${publisherSite(publisher)}`, `来源：${publisherSite(publisher)}`)}</p>)}
     </div>
   );
 };
