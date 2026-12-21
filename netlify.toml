@@ -2,6 +2,15 @@
   directory = "netlify/functions"
   external_node_modules = ["sharp", "stripe", "stripe-replit-sync", "pg"]
 
+[functions."media-focus"]
+  # Face-aware crops: the YuNet model and the single-threaded ONNX Runtime
+  # WebAssembly files are read at runtime, so ship them beside the bundle.
+  included_files = [
+    "netlify/functions/lib/models/face_detection_yunet_2023mar.onnx",
+    "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+    "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+  ]
+
 [build]
   # Netlify reads package.json#packageManager and installs that exact pnpm version
   # before this command. `netlify build --offline` verifies this command locally;

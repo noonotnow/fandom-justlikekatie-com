@@ -83,6 +83,7 @@ import {
   builderVibeDisplayName,
   type BuilderCard,
 } from '../../utils/gridBuilder';
+import { FocusImg } from '../FocusImg/FocusImg';
 
 const UNDO_WINDOW_MS = 8_000;
 const MAX_UPLOADED_MEME_BYTES = 8 * 1024 * 1024;
@@ -1791,7 +1792,7 @@ function GridVisual({
       aria-hidden="true"
     >
        {grid.images.slice(0, 12).map(image => (
-          <img key={image.resultId} src={image.media?.deliveryUrl || image.imageUrl} alt="" onError={onImageError} />
+          <FocusImg key={image.resultId} src={image.media?.deliveryUrl || image.imageUrl} alt="" onError={onImageError} />
       ))}
     </span>
   );

@@ -4,6 +4,7 @@ import type { SaveItemMetadata } from '../../hooks/useSaveItem';
 import { SaveButton } from '../SaveButton/SaveButton';
 import styles from './GridItem.module.css';
 import { useLocale } from '../../i18n/LocaleProvider';
+import { FocusImg } from '../FocusImg/FocusImg';
 
 /** "Song Weilong · k.sina.cn" → "k.sina.cn"; plain values pass through. */
 export function publisherSite(publisher: string): string {
@@ -77,7 +78,7 @@ export const GridItem: React.FC<GridItemProps> = ({
       role="button"
       aria-label={t(`View ${title}${publisher ? ` by ${publisher}` : ''}`, `查看图片（来源原标题）：${title}${publisher ? `；来源：${publisher}` : ''}`)}
     >
-      <img src={thumbnail} alt={title} className={styles.thumbnail} loading="lazy" />
+      <FocusImg src={thumbnail} alt={title} className={styles.thumbnail} loading="lazy" />
       {tier && (
         <span className={`${styles.tierBadge} ${styles[tier]}`}>
           {tier === 'legendary' ? t('🔥 Legendary', '🔥 传说') : t('🫠 Misprint', '🫠 错版')}
