@@ -921,6 +921,7 @@ function VibeAtlasApp({ archiveEntry = false }: { archiveEntry?: boolean }) {
           key={item.id}
           {...item}
           tier={imageTiers[item.id] ?? null}
+          showSourceTitle={hasAdminAccess}
           saveMetadata={saveMetadata}
           onImageClick={() => handleItemClick(item.id)}
           onSaveChange={(saved) => handleCardSaveChange(i, saved)}
@@ -1199,7 +1200,7 @@ function VibeAtlasApp({ archiveEntry = false }: { archiveEntry?: boolean }) {
               {visibleDailyPublication.status === 'published' ? (
                 <p><strong>{t('Published editorial pack', '已发布编辑氛围包')}</strong><br />{t('A separately preserved editorial composition with its own permanent public record.', '另行保存的编辑作品，拥有独立的永久公开档案。')} <a href={path(visibleDailyPublication.canonical)}>{t('View the released pack', '查看已发布氛围包')}</a>.</p>
               ) : visibleDailyPublication.status === 'snapshot' ? (
-                <p><strong>{t('Preserved first-grid snapshot', '已保存的首个九宫格快照')}</strong><br />{t('This preserved first-grid snapshot may or may not match the interactive board above; a permanent editorial pack page is not published yet.', '这份首个九宫格快照可能与上方互动卡组相同，也可能不同；目前尚未发布永久编辑氛围包页面。')}</p>
+                <p><strong>{t('Today’s first draw, kept as a keepsake', '今日首抽，已珍藏')}</strong><br />{t('We saved the very first nine cards this vibe pulled. The board above may have reshuffled since.', '我们保存了这个氛围最先抽出的九张卡。上方卡组之后可能有所调整。')}</p>
               ) : visibleDailyPublication.status === 'unpublished' ? (
                 <p>{t('No permanent public pack has been published for this pairing yet.', '这组演员与氛围尚未发布永久公开氛围包。')}</p>
               ) : (
@@ -1212,9 +1213,9 @@ function VibeAtlasApp({ archiveEntry = false }: { archiveEntry?: boolean }) {
             </div>
             {visibleDailyPublication.status === 'snapshot' && (
               <details className="daily-released-pack__snapshot">
-                <summary>{t('Show the immutable first-grid snapshot', '展开查看不可更改的首个九宫格快照')}</summary>
-                <p>{t('This preserved first-grid snapshot may or may not match the interactive board shown above; it is displayed as a permanent reference.', '这份首个九宫格快照可能与上方互动卡组相同，也可能不同；此处展示的是永久保存的参考版本。')}</p>
-                <div className="daily-released-pack__teaser" aria-label={t('Immutable first-grid snapshot', '不可更改的首个九宫格快照')}>
+                <summary>{t('Peek at the first draw', '看看首抽的九张卡')}</summary>
+                
+                <div className="daily-released-pack__teaser" aria-label={t('Today’s first draw', '今日首抽')}>
                   {visibleDailyPublication.cards.map((card, index) => (
                     <img key={index} src={card.thumbnailUrl} alt={card.title || `${locale === 'zh-CN' ? rawData.vibeLabel : rawData.vibeLabelEn || rawData.vibeLabel} ${t('snapshot card', '快照卡片')} ${index + 1}`} loading="lazy" />
                   ))}
@@ -1229,7 +1230,7 @@ function VibeAtlasApp({ archiveEntry = false }: { archiveEntry?: boolean }) {
           title={`${meta.vibeEmoji} ${meta.actorName}`}
           subtitle={locale === 'zh-CN' ? `${meta.vibeLabel} · 英文：${meta.vibeLabelEn}` : `${meta.vibeLabel} · ${meta.vibeLabelEn}`}
           images={gridImages.map(image => ({ src: image.thumbnail, alt: image.title }))}
-          footer={`${gridImages.length} ${t(gridImages.length === 1 ? 'source result' : 'source results', gridImages.length === 1 ? '条来源结果' : '条来源结果')} · ${meta.date}`}
+          footer={`${gridImages.length} ${t(gridImages.length === 1 ? 'card' : 'cards', '张卡片')} · ${meta.date}`}
           onClose={() => setDailyGridZoomOpen(false)}
         />
       )}

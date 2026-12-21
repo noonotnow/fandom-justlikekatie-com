@@ -690,6 +690,24 @@ export function displayRationaleBrief(rationale: GridRationale, locale: BuilderD
     `建议发布方向：${original(rationale.suggestedStance)}`,
   ].filter(Boolean).join('\n');
 }
+/**
+ * The public, fan-facing summary of a proposal. The full brief (editorial
+ * contract, family evidence, source trail, posting stance) stays operator-only.
+ */
+export function fanRationaleBrief(
+  rationale: GridRationale,
+  creatorArranged: boolean,
+  locale: BuilderDisplayLocale,
+): string {
+  const zh = locale === 'zh-CN';
+  if (creatorArranged || rationale.manualSwaps.length > 0) {
+    return zh ? '九张图片和摆放位置都由你亲自决定。' : 'You picked all nine and where each one goes. This arrangement is all yours.';
+  }
+  if (rationale.editorialMode === 'event') {
+    return zh ? '同一场造型，九个角度。越看越有味道。' : 'One look, nine angles. The closer you look, the better it gets.';
+  }
+  return zh ? '不同角色、造型与氛围，九张卡看遍全部魅力。' : 'Different roles, looks and moods: nine ways to see the full range.';
+}
 /** Build an honest brief for a grid whose selection and order came from the creator. */
 export function manualGridRationale(slots: BuilderCard[], actor: string): GridRationale {
   const motifs = [...new Set(slots.map(card => card.familyLabel).filter(Boolean))].slice(0, 4);

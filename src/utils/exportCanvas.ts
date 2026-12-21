@@ -3,6 +3,7 @@
  * Ported from the vanilla HTML implementation in /index.html.
  */
 
+import { spellFromResults } from './publicSpell';
 import type { StarOfDayData, RankedBatch } from '../hooks/useStarOfDay';
 import { getLocale, translate } from '../i18n/locale';
 
@@ -967,14 +968,17 @@ async function renderFullExportCanvas(payload: ExportPayload): Promise<HTMLCanva
     drawCenteredText(ctx, (payload.vibeEmoji ? payload.vibeEmoji + ' ' : '') + vibeLabel, cx, y, contentW);
   }
 
-  // 5. Search phrase
-  if (payload.chosen?.query) {
+  // 5. Search phrase: the real spell, never an internal manifest marker.
+  const spell = payload.chosen
+    ? spellFromResults((payload.chosen.results || []) as ReadonlyArray<{ batchKey?: string | null }>, payload.chosen.query)
+    : '';
+  if (spell) {
     y += 44;
     ctx.font = `400 24px ${EXPORT_FONT_STACK}`;
     ctx.fillStyle = colors.textMuted;
     const searchText = translate(
-      `🔍 Original search: ${payload.chosen.query}`,
-      `🔍 检索词（原始搜索）：${payload.chosen.query}`,
+      `🔍 Original search: ${spell}`,
+      `🔍 检索词（原始搜索）：${spell}`,
     );
     const spellLines = boundedWrappedLines(ctx, searchText, contentW - 40, 2);
     spellLines.forEach((line, i) => {

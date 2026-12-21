@@ -75,6 +75,7 @@ import {
   type PublicUser,
 } from '../../utils/publicAccount';
 import { saveMemeImage, downloadSavedMeme } from '../../utils/memeLibrary';
+import { publicSearchSpell } from '../../utils/publicSpell';
 import styles from './Collection.module.css';
 import {
   builderActorDisplayName,
@@ -166,6 +167,10 @@ export const Collection: React.FC<Props> = ({
   const isArchiveBuilder = isExternalBuilder && builderSourceKind === 'archive';
   const [filterActor, setFilterActor] = useState<string | null>(null);
   const [user, setUser] = useState<PublicUser | null>(null);
+  // Verification, renderer versions, MEDIA recovery and raw search markers are
+  // operator tools. Fans get the same artifacts with plain, fan-first copy.
+  const isOperator = user?.isAdmin === true;
+  const fanSpell = (spell: string | null | undefined) => (isOperator ? spell : publicSearchSpell(spell)) || null;
   const [email, setEmail] = useState('');
   const [accountNotice, setAccountNotice] = useState(() => {
     const notice = sessionStorage.getItem('fandom_auth_notice') || '';
@@ -952,13 +957,13 @@ export const Collection: React.FC<Props> = ({
         </div>
         {!isExternalBuilder && <div className={styles.heroActions}>
           <span>{isMemeLens ? `${cards.length} memes` : tr(`${grids.length} grids · ${cards.length} results`, `${grids.length} 个网格 · ${cards.length} 条单图收藏`)}</span>
-          <button
+          {isOperator && <button
             type="button"
             disabled={Boolean(busyKey)}
             onClick={() => void downloadDiagnosticData()}
           >
             {busyKey === 'diagnostic-export' ? tr('Preparing data…', '正在准备数据…') : tr('Download diagnostic data', '下载诊断数据')}
-          </button>
+          </button>}
         </div>}
       </header>
 
@@ -1072,6 +1077,7 @@ export const Collection: React.FC<Props> = ({
         <GridBuilder
           accountId={user?.accountId}
           hasCollectorAccess={hasCollectorAccess}
+          showOperatorDetails={isOperator}
           onUpgrade={onUpgrade}
           sourceKind={builderSourceKind}
           sourceEditionDate={builderSourceEditionDate}
@@ -1126,7 +1132,7 @@ export const Collection: React.FC<Props> = ({
                     </div>
                     <span>{formatDate(grid.capturedDate, locale)}</span>
                   </div>
-                  {grid.searchSpell && <p className={styles.spell}>⌕ {sourceCopy(grid.searchSpell)}</p>}
+                  {fanSpell(grid.searchSpell) && <p className={styles.spell}>⌕ {sourceCopy(fanSpell(grid.searchSpell)!)}</p>}
                   {grid.vibeSubtitle && <p className={styles.subtitle}>{sourceCopy(grid.vibeSubtitle)}</p>}
                   {grid.personalReaction?.tier && <p className={styles.subtitle}>
                     {tr('Your saved reaction: ', '你保存的个人感受：')}
@@ -1146,7 +1152,9 @@ export const Collection: React.FC<Props> = ({
                     </p>
                   )}
                   <p className={styles.provenance}>
-                    {tr(`${grid.images.length} source results · ${grid.rendererVersion}`, `${grid.images.length} 条来源结果 · ${grid.rendererVersion}`)}
+                    {isOperator
+                      ? tr(`${grid.images.length} source results · ${grid.rendererVersion}`, `${grid.images.length} 条来源结果 · ${grid.rendererVersion}`)
+                      : tr(`${grid.images.length} cards`, `${grid.images.length} 张卡片`)}
                     {grid.legendaryMisprint || grid.intent === 'legendary-misprint'
                       ? tr(' · Intentional Legendary Misprint', ' · 有意保留的传奇误印')
                       : grid.edition.legendary
@@ -1159,22 +1167,27 @@ export const Collection: React.FC<Props> = ({
                   {grid.legacyCompositeUrl
                     && (failedGridImages[grid.id] || grid.mediaRecovery?.status === 'unrecoverable') && (
                     <div className={styles.mediaRecovery} role="status">
-                      <strong>
-                        {tr('Image status: ', '图片状态：')}{tr(mediaClassificationLabel(grid.mediaRecovery?.classification || classifyCollectionMedia(grid)), mediaClassificationLabelZh(grid.mediaRecovery?.classification || classifyCollectionMedia(grid)))}
-                      </strong>
-                      <span>{grid.mediaRecovery?.message ? sourceCopy(grid.mediaRecovery.message) : tr('This older image is not backed by permanent MEDIA yet.', '这张旧图片尚未保存到永久 MEDIA 存储。')}</span>
+                      {isOperator ? <>
+                        <strong>
+                          {tr('Image status: ', '图片状态：')}{tr(mediaClassificationLabel(grid.mediaRecovery?.classification || classifyCollectionMedia(grid)), mediaClassificationLabelZh(grid.mediaRecovery?.classification || classifyCollectionMedia(grid)))}
+                        </strong>
+                        <span>{grid.mediaRecovery?.message ? sourceCopy(grid.mediaRecovery.message) : tr('This older image is not backed by permanent MEDIA yet.', '这张旧图片尚未保存到永久 MEDIA 存储。')}</span>
+                      </> : <>
+                        <strong>{tr('This grid needs a refresh', '这个网格需要刷新')}</strong>
+                        <span>{tr('It was saved before we kept permanent copies, so some photos may have moved.', '它保存于我们开始永久备份之前，部分图片可能已失效。')}</span>
+                      </>}
                       <button
                         type="button"
                         disabled={Boolean(busyKey)}
                         onClick={() => void recoverGridMedia(grid)}
                       >
-                        {busyKey === `recover-grid:${grid.id}` ? tr('Recovering…', '正在恢复…') : tr('Recover in MEDIA', '在 MEDIA 中恢复')}
+                        {busyKey === `recover-grid:${grid.id}` ? tr('Recovering…', '正在恢复…') : isOperator ? tr('Recover in MEDIA', '在 MEDIA 中恢复') : tr('Refresh photos', '刷新图片')}
                       </button>
                     </div>
                   )}
                    {(() => {
                      const remoteImages = grid.images.filter(image => image.mediaRecovery?.status === 'unrecoverable');
-                     if (!remoteImages.length) return null;
+                     if (!isOperator || !remoteImages.length) return null;
                      return (
                        <div className={styles.mediaRecovery} role="status">
                           <strong>{tr('Image status: MEDIA copy incomplete', '图片状态：MEDIA 副本尚未完整')}</strong>
@@ -1318,16 +1331,21 @@ export const Collection: React.FC<Props> = ({
                 {deletionChoice('card', card.localId)}
                 {(!card.thumbnailUrl || failedCardImages[card.imageUrl] || card.mediaRecovery?.status === 'unrecoverable') && (
                   <div className={styles.mediaRecovery} role="status">
-                    <strong>
-                      {tr('Image status: ', '图片状态：')}{tr(mediaClassificationLabel(card.mediaRecovery?.classification || classifyCollectionMedia(card)), mediaClassificationLabelZh(card.mediaRecovery?.classification || classifyCollectionMedia(card)))}
-                    </strong>
-                    <span>{card.mediaRecovery?.message ? sourceCopy(card.mediaRecovery.message) : tr('This older image is not backed by permanent MEDIA yet.', '这张旧图片尚未保存到永久 MEDIA 存储。')}</span>
+                    {isOperator ? <>
+                      <strong>
+                        {tr('Image status: ', '图片状态：')}{tr(mediaClassificationLabel(card.mediaRecovery?.classification || classifyCollectionMedia(card)), mediaClassificationLabelZh(card.mediaRecovery?.classification || classifyCollectionMedia(card)))}
+                      </strong>
+                      <span>{card.mediaRecovery?.message ? sourceCopy(card.mediaRecovery.message) : tr('This older image is not backed by permanent MEDIA yet.', '这张旧图片尚未保存到永久 MEDIA 存储。')}</span>
+                    </> : <>
+                      <strong>{tr('This photo needs a refresh', '这张图片需要刷新')}</strong>
+                      <span>{tr('It was saved before we kept permanent copies, so the original may have moved.', '它保存于我们开始永久备份之前，原图可能已失效。')}</span>
+                    </>}
                     <button
                       type="button"
                       disabled={Boolean(busyKey)}
                       onClick={() => void recoverCardMedia(card)}
                     >
-                      {busyKey === `recover:${recordKey}` ? tr('Recovering…', '正在恢复…') : tr('Recover in MEDIA', '在 MEDIA 中恢复')}
+                      {busyKey === `recover:${recordKey}` ? tr('Recovering…', '正在恢复…') : isOperator ? tr('Recover in MEDIA', '在 MEDIA 中恢复') : tr('Refresh photo', '刷新图片')}
                     </button>
                   </div>
                 )}
@@ -1475,6 +1493,8 @@ export const Collection: React.FC<Props> = ({
               : []);
             const details = grid.legacyCompositeUrl
               ? tr('Legacy saved share card', '旧版已保存分享卡')
+              : !isOperator
+              ? `${tr(`${grid.images.length} cards`, `${grid.images.length} 张卡片`)}${grid.editorial ? ` · ${tr(grid.editorial.mode === 'event' ? 'Event' : 'Compiled', grid.editorial.mode === 'event' ? '单场造型' : '风格合辑')}` : ''}${grid.legendaryMisprint || grid.intent === 'legendary-misprint' ? tr(' · Legendary Misprint', ' · 传奇误印') : ''}`
               : `${grid.images.length} source results · ${grid.editorial
                 ? `${tr(grid.editorial.mode === 'event' ? 'Event' : 'Compiled', grid.editorial.mode === 'event' ? '单场造型' : '风格合辑')} · ${tr(grid.editorial.arrangement === 'creator-arranged' ? 'creator-arranged' : 'automatic', grid.editorial.arrangement === 'creator-arranged' ? '创作者编排' : '自动编排')} · `
                 : ''}${grid.rendererVersion}${grid.legendaryMisprint || grid.intent === 'legendary-misprint'

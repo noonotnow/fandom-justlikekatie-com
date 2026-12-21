@@ -55,6 +55,7 @@ import {
   type CollectionLens,
   type EditorialMode,
   type GridProposal,
+  fanRationaleBrief,
 } from '../../utils/gridBuilder';
 import styles from './GridBuilder.module.css';
 import { usePublicArchiveInventory } from '../../hooks/usePublicArchiveInventory';
@@ -85,6 +86,8 @@ interface Props {
   /** Called after a successful export so the parent can navigate to the Grids tab. */
   onExported?: () => void;
   /** Collector entitlement; server enforcement remains authoritative. */
+  /** Verified operator (server isAdmin). Shows verification, provenance and curation internals. */
+  showOperatorDetails?: boolean;
   hasCollectorAccess?: boolean;
   onUpgrade?: () => void;
   onCollectionChanged?: () => Promise<void>;
@@ -113,6 +116,7 @@ export const GridBuilder: React.FC<Props> = ({
   accountId,
   onExported,
   hasCollectorAccess = false,
+  showOperatorDetails = false,
   onUpgrade,
   onCollectionChanged,
   sourceKind = 'collection',
@@ -763,25 +767,25 @@ export const GridBuilder: React.FC<Props> = ({
           )}
         </select>
       </label>
-      <span role="status">{publicArchive.directoryLoading
+      {showOperatorDetails && <span role="status">{publicArchive.directoryLoading
         ? tr('Verifying published actors…', '正在核验已公开演员…')
         : publicArchive.directoryComplete
           ? tr(`${publicArchive.directoryActors.length} verified published actors`, `${publicArchive.directoryActors.length} 位已核验的公开演员`)
-          : tr('Actor directory is incomplete; only verified actors are listed.', '演员目录尚不完整；仅列出已核验的演员。')}</span>
-      {publicArchive.directoryFreshness && <span role="status">
+          : tr('Actor directory is incomplete; only verified actors are listed.', '演员目录尚不完整；仅列出已核验的演员。')}</span>}
+      {showOperatorDetails && publicArchive.directoryFreshness && <span role="status">
         {tr(
           `Manifest verification: ${publicArchive.directoryFreshness.verifiedCandidates} of ${publicArchive.directoryFreshness.totalCandidates} candidates. Checked ${new Date(publicArchive.directoryFreshness.verifiedAt).toLocaleString('en-US')}; refresh due ${new Date(publicArchive.directoryFreshness.expiresAt).toLocaleString('en-US')}.`,
           `发布记录核验：${publicArchive.directoryFreshness.verifiedCandidates} / ${publicArchive.directoryFreshness.totalCandidates} 个候选。核验时间：${new Date(publicArchive.directoryFreshness.verifiedAt).toLocaleString('zh-CN')}；下次更新：${new Date(publicArchive.directoryFreshness.expiresAt).toLocaleString('zh-CN')}。`,
         )}
       </span>}
-      {publicArchive.directoryNotices.map(message => <p role="status" key={message}>{localizedPublicArchiveMessage(message, locale)}</p>)}
-      {publicArchive.directoryFreshness?.retryAt && <p role="status">{tr(
+      {showOperatorDetails && publicArchive.directoryNotices.map(message => <p role="status" key={message}>{localizedPublicArchiveMessage(message, locale)}</p>)}
+      {showOperatorDetails && publicArchive.directoryFreshness?.retryAt && <p role="status">{tr(
         `The actor directory is partial. The next verification can run at ${new Date(publicArchive.directoryFreshness.retryAt).toLocaleString('en-US')}. Edition access and saves are checked separately.`,
         `演员目录尚不完整。下次可核验时间：${new Date(publicArchive.directoryFreshness.retryAt).toLocaleString('zh-CN')}。卡组访问和保存权限会单独核验。`,
       )}</p>}
       {publicArchive.directoryError && <p role="alert">{localizedPublicArchiveMessage(publicArchive.directoryError, locale)}</p>}
       {!publicArchive.directoryLoading && !publicArchive.directoryComplete && (
-        <button type="button" disabled={publicArchive.directoryRetryWaiting} onClick={publicArchive.retryDirectory}>{tr('Retry actor directory', '重试演员目录')}</button>
+        <button type="button" disabled={publicArchive.directoryRetryWaiting} onClick={publicArchive.retryDirectory}>{showOperatorDetails ? tr('Retry actor directory', '重试演员目录') : tr('Find more stars', '查找更多演员')}</button>
       )}
     </section>
   ) : null;
@@ -873,10 +877,12 @@ export const GridBuilder: React.FC<Props> = ({
         <section className={styles.archiveInventory} aria-label={tr('Public Archive inventory', '公开典藏素材')}>
           <div>
             <strong>{sourceKind === 'edition' ? tr(`Public edition · ${sourceEditionDate}`, `公开卡组 · ${sourceEditionDate}`) : tr('Public Vibe Atlas Archive', '氛围图鉴公开典藏')}</strong>
-            {sourceKind === 'archive' && <span>{tr(`${publicArchive.editions.length} editions loaded · ${publicArchive.actors.length} stars in loaded editions`, `已加载 ${publicArchive.editions.length} 期卡组 · 涵盖 ${publicArchive.actors.length} 位演员`)}</span>}
+            {sourceKind === 'archive' && <span>{showOperatorDetails
+              ? tr(`${publicArchive.editions.length} editions loaded · ${publicArchive.actors.length} stars in loaded editions`, `已加载 ${publicArchive.editions.length} 期卡组 · 涵盖 ${publicArchive.actors.length} 位演员`)
+              : tr(`${publicArchive.editions.length} editions · ${publicArchive.actors.length} stars`, `${publicArchive.editions.length} 期卡组 · ${publicArchive.actors.length} 位演员`)}</span>}
           </div>
           {publicArchive.error && <p role="alert">{localizedPublicArchiveMessage(publicArchive.error, locale)}</p>}
-          {publicArchive.notices.map(message => <p role="status" key={message}>{localizedPublicArchiveMessage(message, locale)}</p>)}
+          {showOperatorDetails && publicArchive.notices.map(message => <p role="status" key={message}>{localizedPublicArchiveMessage(message, locale)}</p>)}
           {sourceKind === 'archive' && publicArchive.hasMore && (
             <button type="button" onClick={() => void publicArchive.loadMore()} disabled={publicArchive.loadingMore}>
               {publicArchive.loadingMore ? tr('Loading editions…', '正在加载卡组…') : publicArchive.error ? tr('Retry loading editions', '重试加载卡组') : tr('Load more editions', '加载更多卡组')}
@@ -925,7 +931,7 @@ export const GridBuilder: React.FC<Props> = ({
 
       {builderMode === 'smart' && (
         <fieldset className={styles.contractChoice}>
-          <legend>{tr('Editorial contract', '编排方式')}</legend>
+          <legend>{showOperatorDetails ? tr('Editorial contract', '编排方式') : tr('Pick your spread', '选择编排方式')}</legend>
           <button
             type="button"
             className={styles.contractCard}
@@ -1171,7 +1177,7 @@ export const GridBuilder: React.FC<Props> = ({
                 <span>{builderMode === 'manual' || proposal.rationale.manualSwaps.length > 0
                   ? tr('Creator-arranged', '创作者编排')
                   : tr('Automatic proposal', '自动提案')}</span>
-                <h4>{tr('Creative brief', '创作简报')}</h4>
+                <h4>{showOperatorDetails ? tr('Creative brief', '创作简报') : tr('Why these nine', '为什么是这九张')}</h4>
               </div>
               {proposal.rationale.editorialMode && (
                 <strong>{tr(proposal.rationale.editorialMode === 'event' ? 'Event' : 'Compiled', proposal.rationale.editorialMode === 'event' ? '单场造型' : '风格合辑')} · {proposalTargetSize}</strong>
@@ -1180,7 +1186,7 @@ export const GridBuilder: React.FC<Props> = ({
             {lens.mode === 'misprints' && (
               <p><strong>{tr('Legendary Misprint lens', '传奇误印筛选')}</strong> · {tr('Only creator-marked mismatches are included. Saved grids and exports retain both identities and provenance.', '仅包含由创作者标记的错误匹配。已保存的网格和导出文件会保留双方身份及来源记录。')}</p>
             )}
-            {proposalEvidence && builderMode === 'smart' && (
+            {showOperatorDetails && proposalEvidence && builderMode === 'smart' && (
               <dl className={styles.evidence}>
                 <div><dt>{tr('Primary family', '主要视觉系列')}</dt><dd>{builderSourceLabel(proposalEvidence.primaryFamily, locale)}</dd></div>
                 <div><dt>{tr('Family logic', '系列编排逻辑')}</dt><dd>{proposal.rationale.editorialMode === 'event'
@@ -1194,7 +1200,9 @@ export const GridBuilder: React.FC<Props> = ({
                 )}
               </dl>
             )}
-            <pre>{displayRationaleBrief(proposal.rationale, locale)}</pre>
+            {showOperatorDetails
+              ? <pre>{displayRationaleBrief(proposal.rationale, locale)}</pre>
+              : <p className={styles.fanBrief}>{fanRationaleBrief(proposal.rationale, builderMode === 'manual', locale)}</p>}
             <div className={styles.actions}>
               <button
                 type="button"
