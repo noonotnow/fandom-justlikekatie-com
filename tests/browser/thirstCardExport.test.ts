@@ -33,7 +33,10 @@ for (const engine of BROWSER_ENGINES) {
         await gotoTestPage(page, `${origin}${locale === 'zh' ? '/zh-cn' : ''}/vibe-atlas`, { waitUntil: 'domcontentloaded' });
 
         const result = await page.evaluate(async ({ mediaOrigin }) => {
-          const module = await import(/* @vite-ignore */ '/src/utils/thirstCardCanvas.ts');
+          const modulePath = '/src/utils/thirstCardCanvas.ts';
+          const module = await import(/* @vite-ignore */ modulePath) as {
+            renderThirstCardCanvas: (data: unknown, options: { heroIndex: number; misprintReason: string }) => Promise<HTMLCanvasElement>;
+          };
           const base = {
             actorId: 'song-weilong',
             actorName: '宋威龙',
