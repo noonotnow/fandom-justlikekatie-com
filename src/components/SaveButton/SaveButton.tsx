@@ -77,7 +77,7 @@ export const SaveButton: React.FC<SaveButtonProps> = ({
         <div className={styles.saveNotice} role="alert">
           <span>
             {archiveSaveFailure === 'sign_in'
-              ? t('Sign in before saving this edition’s cards.', '请先登录，再保存本期卡片。')
+              ? t('Older edition card saves are a Collector benefit. Sign in to check your membership.', '保存较早期卡组中的单张卡片，需要收藏会员权限。请登录以核验会员身份。')
               : archiveSaveFailure === 'upgrade'
                 ? t('Older edition card saves are a Collector benefit.', '保存较早期卡组中的单张卡片，需要收藏会员权限。')
                 : t('We could not verify this card. Your save was not changed.', '暂时无法核验这张卡片，原有收藏未改动。')}

@@ -142,14 +142,14 @@ export function createArchiveImageSaveHandler({
         const status = safeStatus(error, 503);
         return status === 401
           ? jsonResponse(401, {
-            error: "Sign in to save images from editions older than three days.",
+            error: "Saving images from editions older than three days requires a Collector membership. Sign in to check yours.",
             access: "sign_in",
           })
           : jsonResponse(503, { error: "Collector membership could not be verified. Please retry." });
       }
       if (!session?.user?.accountId) {
         return jsonResponse(401, {
-          error: "Sign in to save images from editions older than three days.",
+          error: "Saving images from editions older than three days requires a Collector membership. Sign in to check yours.",
           access: "sign_in",
         });
       }

@@ -9,7 +9,7 @@ export class ArchiveImageSaveError extends Error {
   constructor(failure: ArchiveImageSaveFailure) {
     super(
       failure === 'sign_in'
-        ? 'Sign in to save a card from this edition.'
+        ? 'Older edition card saves are a Collector benefit. Sign in to check your membership.'
         : failure === 'upgrade'
           ? 'This older card is available to Fandom Collectors.'
           : 'We could not verify this card’s edition. Your save was not changed.',

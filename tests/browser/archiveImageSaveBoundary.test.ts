@@ -636,7 +636,7 @@ for (const engine of BROWSER_ENGINES) {
       const card = page.getByRole('button', { name: /^Save item$/ }).first();
       await card.waitFor();
       await card.click();
-      await page.getByRole('alert').getByText('Sign in before saving this edition’s cards.').waitFor();
+      await page.getByRole('alert').getByText('Older edition card saves are a Collector benefit. Sign in to check your membership.').waitFor();
       assert.deepEqual(saveRequests, [{ date: recentDate, imageId }]);
       assert.deepEqual(await savedBookmarks(page), {}, 'a denied save must not add a legacy bookmark');
       assert.equal(await localRecordCount(page, 'cards'), 0, 'a denied card save must not create a local Collection record');

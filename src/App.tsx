@@ -1059,7 +1059,7 @@ function VibeAtlasApp({ archiveEntry = false }: { archiveEntry?: boolean }) {
             <a href={gate ? '#archive-gate-title' : '#daily-evidence'}>{selectedEditionDate ? t('Go to this edition', '前往本期卡组') : t('Go to today’s Drop', '前往今日卡组')}</a>
            <a href={path(selectedEditionDate
              ? `${PUBLIC_ROUTE_PATHS.vibeAtlas}?view=builder&source=edition&date=${encodeURIComponent(selectedEditionDate)}`
-             : `${PUBLIC_ROUTE_PATHS.vibeAtlas}?view=builder&source=daily`)}>{t('Open Grid Builder', '打开九宫格创作器')}</a>
+             : `${PUBLIC_ROUTE_PATHS.vibeAtlas}?view=builder&source=archive`)}>{t('Open Grid Builder', '打开九宫格创作器')}</a>
          </div>
         </header>
         {gate && selectedEditionDate ? (
