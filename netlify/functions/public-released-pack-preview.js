@@ -3,6 +3,7 @@ import { ACTOR_PACKS } from "./lib/actor-packs.js";
 import { ELIGIBILITY_STORE } from "./lib/actor-eligibility.js";
 import { publicReleasedPack, releasedPackCatalog } from "./lib/released-pack-catalog.js";
 import { resolveDailyPackSnapshot } from "./lib/daily-pack-snapshot.js";
+import { readReleasedPackCatalogForPublicPage } from "./lib/released-pack-catalog-snapshot.js";
 
 function json(status, body) {
   return {
@@ -32,9 +33,14 @@ export function createPublicReleasedPackPreviewHandler({
       return json(404, { status: "unpublished" });
     }
     try {
-      const catalog = await buildCatalog(getStore(ELIGIBILITY_STORE, context), {
-        publicationStore: getStore("star-of-day", context),
+      const { catalog } = await readReleasedPackCatalogForPublicPage({
+        context,
+        getStore,
         actorPacks,
+        build: () => buildCatalog(getStore(ELIGIBILITY_STORE, context), {
+          publicationStore: getStore("star-of-day", context),
+          actorPacks,
+        }),
       });
       if (!catalog.complete || catalog.indexingComplete === false) {
         return json(503, { status: "unavailable" });
