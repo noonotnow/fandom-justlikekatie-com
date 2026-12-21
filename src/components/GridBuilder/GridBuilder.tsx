@@ -58,6 +58,7 @@ import {
 } from '../../utils/gridBuilder';
 import styles from './GridBuilder.module.css';
 import { usePublicArchiveInventory } from '../../hooks/usePublicArchiveInventory';
+import { FocusImg } from '../FocusImg/FocusImg';
 
 interface ActorPackSourceVibe {
   emoji?: string;
@@ -1087,7 +1088,7 @@ export const GridBuilder: React.FC<Props> = ({
                     aria-label={tr(`${selectedIndex >= 0 ? `Remove position ${selectedIndex + 1}` : 'Select'} ${card.title}`, `${selectedIndex >= 0 ? `移除第 ${selectedIndex + 1} 张` : '选择'}${builderSourceLabel(card.title, locale)}`)}
                     onClick={() => toggleManualCard(card)}
                   >
-                    <img src={card.imageUrl} alt="" loading="lazy" />
+                    <FocusImg src={card.imageUrl} alt="" loading="lazy" />
                     {selectedIndex >= 0 && <span>{selectedIndex + 1}</span>}
                     </button>
                     {card.archiveSource && <a href={path(card.archiveSource.publicRecord.editionPath)} onClick={() => trackImageEditionLink('picker')}>{tr('Edition record ↗', '期次记录 ↗')}</a>}
@@ -1121,7 +1122,7 @@ export const GridBuilder: React.FC<Props> = ({
                     else setSwapSlot(current => (current === index ? null : index));
                   }}
                 >
-                  <img src={card.imageUrl} alt={builderSourceLabel(card.title, locale)} loading="lazy" />
+                  <FocusImg src={card.imageUrl} alt={builderSourceLabel(card.title, locale)} loading="lazy" />
                   <span>{builderSourceLabel(proposal.rationale.slotReasons[index], locale)}</span>
                 </button>
                 {card.archiveSource && <a className={styles.slotEditionLink} href={path(card.archiveSource.publicRecord.editionPath)} onClick={() => trackImageEditionLink('slot')} aria-label={tr(`Open public edition record for ${card.title}`, `查看${builderSourceLabel(card.title, locale)}的公开期次记录`)}>{tr('Edition ↗', '本期记录 ↗')}</a>}
@@ -1154,7 +1155,7 @@ export const GridBuilder: React.FC<Props> = ({
                     {proposal.alternates.map(card => (
                       <div className={styles.alternateItem} key={card.key}>
                       <button type="button" onClick={() => swapInto(swapSlot, card)} title={builderSourceLabel(card.familyLabel, locale)}>
-                        <img src={card.imageUrl} alt={builderSourceLabel(card.title, locale)} loading="lazy" />
+                        <FocusImg src={card.imageUrl} alt={builderSourceLabel(card.title, locale)} loading="lazy" />
                       </button>
                       {card.archiveSource && <a href={path(card.archiveSource.publicRecord.editionPath)} onClick={() => trackImageEditionLink('alternate')}>{tr('Edition record ↗', '期次记录 ↗')}</a>}
                       </div>

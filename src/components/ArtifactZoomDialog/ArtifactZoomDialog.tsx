@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useLocale } from '../../i18n/LocaleProvider';
 import styles from './ArtifactZoomDialog.module.css';
+import { FocusImg } from '../FocusImg/FocusImg';
 
 interface ZoomImage {
   src: string;
@@ -75,7 +76,9 @@ export const ArtifactZoomDialog: React.FC<Props> = ({
         </header>
         <div className={`${styles.visual} ${composition}`}>
           {images.slice(0, 12).map((image, index) => (
-            <img key={`${image.src}:${index}`} src={image.src} alt={singleImage ? image.alt : ''} />
+            singleImage
+              ? <img key={`${image.src}:${index}`} src={image.src} alt={image.alt} />
+              : <FocusImg key={`${image.src}:${index}`} src={image.src} alt="" />
           ))}
         </div>
         {footer && <footer>{footer}</footer>}

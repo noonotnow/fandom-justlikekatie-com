@@ -5,6 +5,7 @@
 
 import type { StarOfDayData, RankedBatch } from '../hooks/useStarOfDay';
 import { getLocale, translate } from '../i18n/locale';
+import { coverSourceRect, focalPointFor, type FocalPoint } from './focalPoints';
 
 const EXPORT_FONT_STACK = '"Inter", "Noto Sans SC", sans-serif';
 const CJK_FONT_SAMPLE = '氛围图鉴今日之星爱情故事，来源（原始记录）';
@@ -161,17 +162,26 @@ function countDistinctSourcesClient(results: Array<{ source?: string }> | undefi
 
 // ── Image loading ──────────────────────────────────────────────────
 
-function loadProxiedImage(originalUrl: string): Promise<HTMLImageElement | null> {
-  return new Promise((resolve) => {
-    if (!originalUrl) { resolve(null); return; }
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = originalUrl.startsWith('/.netlify/functions/image-proxy?')
-      ? originalUrl
-      : `/.netlify/functions/image-proxy?url=${encodeURIComponent(originalUrl)}`;
-  });
+// Focal points travel with the loaded image so every cover crop in an export
+// can recentre on the face without changing each draw call's arguments.
+const imageFocus = new WeakMap<HTMLImageElement, FocalPoint>();
+
+async function loadProxiedImage(originalUrl: string): Promise<HTMLImageElement | null> {
+  if (!originalUrl) return null;
+  const [img, focus] = await Promise.all([
+    new Promise<HTMLImageElement | null>((resolve) => {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = originalUrl.startsWith('/.netlify/functions/image-proxy?')
+        ? originalUrl
+        : `/.netlify/functions/image-proxy?url=${encodeURIComponent(originalUrl)}`;
+    }),
+    focalPointFor(originalUrl).catch(() => null),
+  ]);
+  if (img && focus) imageFocus.set(img, focus);
+  return img;
 }
 
 function loadLocalImage(path: string): Promise<HTMLImageElement | null> {
@@ -203,20 +213,7 @@ function drawCoverImageRounded(
 
   const srcW = img.naturalWidth || img.width;
   const srcH = img.naturalHeight || img.height;
-  const srcRatio = srcW / srcH;
-  const dstRatio = w / h;
-  let sx: number, sy: number, sw: number, sh: number;
-  if (srcRatio > dstRatio) {
-    sh = srcH;
-    sw = srcH * dstRatio;
-    sx = (srcW - sw) / 2;
-    sy = 0;
-  } else {
-    sw = srcW;
-    sh = srcW / dstRatio;
-    sx = 0;
-    sy = (srcH - sh) * 0.15;
-  }
+  const { sx, sy, sw, sh } = coverSourceRect(srcW, srcH, w, h, imageFocus.get(img));
   ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
   ctx.restore();
 }
