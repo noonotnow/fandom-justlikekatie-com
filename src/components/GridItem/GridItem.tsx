@@ -5,6 +5,12 @@ import { SaveButton } from '../SaveButton/SaveButton';
 import styles from './GridItem.module.css';
 import { useLocale } from '../../i18n/LocaleProvider';
 
+/** "Song Weilong · k.sina.cn" → "k.sina.cn"; plain values pass through. */
+export function publisherSite(publisher: string): string {
+  const parts = publisher.split(' · ');
+  return (parts[parts.length - 1] || publisher).trim();
+}
+
 interface GridItemProps {
   id: string;
   title: string;
@@ -19,6 +25,8 @@ interface GridItemProps {
   onSaveChange?: (saved: boolean) => void;
   saveMetadata?: SaveItemMetadata;
   tier?: ImageTier;
+  /** Show the raw source headline under the tile. Operator-only; fans see the short source credit. */
+  showSourceTitle?: boolean;
 }
 
 export const GridItem: React.FC<GridItemProps> = ({
@@ -35,6 +43,7 @@ export const GridItem: React.FC<GridItemProps> = ({
   onSaveChange,
   saveMetadata,
   tier,
+  showSourceTitle = false,
 }) => {
   const { t } = useLocale();
   const item: GridItemData = {
@@ -82,8 +91,8 @@ export const GridItem: React.FC<GridItemProps> = ({
         metadata={saveMetadata}
         onSaveChange={onSaveChange}
       />
-      <h3 className={styles.title}>{title}</h3>
-      {publisher && <p className={styles.publisher}>{publisher}</p>}
+      {showSourceTitle && <h3 className={styles.title}>{title}</h3>}
+      {publisher && <p className={styles.publisher}>{showSourceTitle ? publisher : t(`via ${publisherSite(publisher)}`, `来源：${publisherSite(publisher)}`)}</p>}
     </div>
   );
 };

@@ -137,6 +137,7 @@
 .evidence div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; font-size: 11px; }
 .evidence dt { color: var(--gb-muted); }
 .evidence dd { margin: 0; overflow-wrap: anywhere; }
+.fanBrief { margin: 0; font-size: 13.5px; line-height: 1.55; }
 .rationale pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 12.5px; line-height: 1.55; color: inherit; }
 .actions { display: grid; gap: 8px; }
 .actions > button, .handoffToggle { min-height: 42px; border: 1px solid var(--gb-border); border-radius: 10px; background: transparent; color: inherit; font-size: 13px; width: 100%; cursor: pointer; }

@@ -1,6 +1,7 @@
 import type { StarOfDayData } from '../hooks/useStarOfDay';
 import type { CardRecord, GridRecord } from './collectionDB';
 import type { PlanRecord } from './planDB';
+import { spellFromResults } from './publicSpell';
 
 export function collectionGridFromStar(
   data: StarOfDayData,
@@ -45,7 +46,8 @@ export function collectionGridFromStar(
     vibeEmoji: data.vibeEmoji,
     vibeSubtitle: data.vibeSubtitle,
     vibeSubtitleEn: data.vibeSubtitleEn,
-    searchSpell: data.generationQuery?.trim() || chosen?.query || '',
+    searchSpell: data.generationQuery?.trim()
+      || spellFromResults(batches.flatMap(batch => batch.results as ReadonlyArray<{ batchKey?: string | null }>), chosen?.query),
     ...(data.generationPrompt ? { generationPrompt: data.generationPrompt } : {}),
     ...(data.ctaSeed ? { ctaSeed: data.ctaSeed } : {}),
     edition: {

@@ -109,6 +109,8 @@ async function installPublicArchiveRoutes(page: Page, options: {
   shouldDeferSession?: () => boolean;
   authenticatedUser?: SessionUserFixture;
   collectorMembership?: boolean;
+  /** Serve a verified operator session: verification internals are operator-only. */
+  operatorSession?: boolean;
 } = {}): Promise<{
   publicInventoryDates: string[];
   legacyGateDates: string[];
@@ -140,7 +142,9 @@ async function installPublicArchiveRoutes(page: Page, options: {
     }
     await route.fulfill({
       contentType: 'application/json',
-      body: JSON.stringify({ user: shouldDefer ? options.authenticatedUser ?? null : null }),
+      body: JSON.stringify({ user: options.operatorSession
+        ? { accountId: 'operator-account', email: 'operator@example.test', isAdmin: true }
+        : shouldDefer ? options.authenticatedUser ?? null : null }),
     });
     completedSessionRequests.push(requestId);
   });
@@ -385,7 +389,7 @@ for (const engine of BROWSER_ENGINES) {
       // pauseAt advances the installed clock; leave room for elapsed setup time.
       await page.clock.install({ time: new Date(start - 60_000) });
       await page.clock.pauseAt(new Date(start));
-      await installPublicArchiveRoutes(page);
+      await installPublicArchiveRoutes(page, { operatorSession: true });
       await page.route('**/.netlify/functions/public-archive-inventory*', async route => {
         const query = new URL(route.request().url()).searchParams;
         if (query.get('directory') !== 'actors') { await route.fallback(); return; }
@@ -490,7 +494,7 @@ for (const engine of BROWSER_ENGINES) {
     const queries: URLSearchParams[] = [];
     const olderActor = { id: 'older-actor', name: 'Older Published Actor', slug: 'older-actor' };
     try {
-      await installPublicArchiveRoutes(page);
+      await installPublicArchiveRoutes(page, { operatorSession: true });
       await page.route('**/.netlify/functions/public-archive-inventory*', async route => {
         const query = new URL(route.request().url()).searchParams;
         queries.push(query);
@@ -730,11 +734,14 @@ for (const engine of BROWSER_ENGINES) {
       await page.getByRole('button', { name: 'Retry actor directory' }).click();
       const selector = page.getByRole('combobox', { name: 'Browse published actor' });
       await selector.locator('option[value="older-actor"]').waitFor({ state: 'attached' });
-      await page.getByText('The actor directory is partial; some public actors could not be verified.').waitFor();
+      await page.getByRole('button', { name: 'Retry actor directory' }).waitFor();
+      assert.equal(await page.getByText('The actor directory is partial; some public actors could not be verified.').count(), 0,
+        'fans never see directory verification internals');
+      assert.equal(await page.getByText(/Manifest verification/).count(), 0);
       assert.equal(await selector.locator('option[value="collection-only-actor"]').count(), 0);
       partialDirectory = false;
       await page.getByRole('button', { name: 'Retry actor directory' }).click();
-      await page.getByText('3 verified published actors', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Retry actor directory' }).waitFor({ state: 'detached' });
       const events = () => page.evaluate(() => (window as unknown as {
         archiveDiscoveryEvents: { name: string; data: Record<string, string | number | boolean> }[];
       }).archiveDiscoveryEvents);
