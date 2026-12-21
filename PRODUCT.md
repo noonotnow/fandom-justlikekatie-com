@@ -29,9 +29,12 @@ posts, lore, an explainer, a legendary or misprint entry, or a comparison.
 ## Operating Context
 
 Visitors start with a generated Vibe Atlas grid and can save locally without an
-account. Free accounts synchronize the full Collection across devices. Paid
-members unlock Grid Builder, premium exports, opt-in curator learning, and
-priority influence. The private Operator Console owns immutable Daily Drop
+account. Anyone can build and export a grid from every published Archive
+edition in Grid Builder. Individual cards from editions no more than three days
+old can be saved for free; saving older individual cards requires a Collector
+membership, and saves already made are kept. Free accounts synchronize the full
+Collection across devices. Collector members also unlock premium exports,
+opt-in curator learning, and priority influence. The private Operator Console owns immutable Daily Drop
 editions, manual native-publication receipts, Creator OS handoffs, and Court
 rulings.
 

@@ -299,7 +299,7 @@ export const Lightbox: React.FC<LightboxProps> = ({
                 {saveFailure && (
                   <span className={styles.saveNotice} role="alert">
                     {saveFailure === 'sign_in'
-                      ? <>{t('Sign in before saving this edition’s cards.', '请先登录，再保存本期卡片。')} <a href={path(vibeAtlasPath({ view: 'membership' }))}>{t('Sign in', '登录')}</a></>
+                      ? <>{t('Older edition card saves are a Collector benefit. Sign in to check your membership.', '保存较早期卡组中的单张卡片，需要收藏会员权限。请登录以核验会员身份。')} <a href={path(vibeAtlasPath({ view: 'membership' }))}>{t('Sign in', '登录')}</a></>
                       : saveFailure === 'upgrade'
                         ? <>{t('Older edition card saves are a Collector benefit.', '保存较早期卡组中的单张卡片，需要收藏会员权限。')} <a href={path(vibeAtlasPath({ view: 'membership' }))}>{t('See Collector options', '查看收藏会员方案')}</a></>
                         : saveFailure === 'retry'
