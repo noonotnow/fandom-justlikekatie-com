@@ -104,7 +104,7 @@ export function assembleQueryRepairDiagnostic(
 // Actor/Vibe pairings that have a bounded query-repair experiment on the server
 // (QUERY_REPAIR_EXPERIMENTS in netlify/functions/lib/actor-audit.js). The
 // Preflight Lab shows the "test query replacements" control only for these.
-export const QUERY_REPAIR_VIBE_KEYS: ReadonlySet<string> = new Set(['liu-xueyi:0', 'riley-wang:0']);
+export const QUERY_REPAIR_VIBE_KEYS: ReadonlySet<string> = new Set(['liu-xueyi:0']);
 
 export function hasQueryRepairExperiment(vibeKey: string | null | undefined): boolean {
   return typeof vibeKey === 'string' && QUERY_REPAIR_VIBE_KEYS.has(vibeKey);

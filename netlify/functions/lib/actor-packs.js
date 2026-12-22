@@ -552,8 +552,8 @@ export const ACTOR_PACKS = [
         "subtitle_en": "The plot bent sideways and he still looked like the correct answer",
         "queries": [
           "王以纶 书卷一梦",
-          "王以纶 书卷一梦 古装",
-          "王以纶 书卷一梦 剧照"
+          "王以纶 上官鹤",
+          "王以纶 上官鹤 剧照"
         ],
         "shareFragment": "💭 王以纶书卷一梦氛围捕捉中",
         "mjPrompt": ""

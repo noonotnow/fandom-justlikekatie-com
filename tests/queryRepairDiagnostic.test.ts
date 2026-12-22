@@ -93,8 +93,8 @@ test('the Preflight Lab offers query repair for exactly the pairings the server 
   const serverKeys = [...source.slice(start, end).matchAll(/^  "([a-z0-9-]+:\d+)": \{/gm)].map(match => match[1]);
 
   assert.deepEqual([...QUERY_REPAIR_VIBE_KEYS].sort(), serverKeys.sort());
-  assert.equal(hasQueryRepairExperiment('riley-wang:0'), true);
-  assert.equal(hasQueryRepairExperiment('riley-wang:1'), false);
+  assert.equal(hasQueryRepairExperiment('liu-xueyi:0'), true);
+  assert.equal(hasQueryRepairExperiment('riley-wang:0'), false);
   assert.equal(hasQueryRepairExperiment(''), false);
 
   const lab = readFileSync(new URL('../src/components/FandomAdmin/ActorPreflightLab.tsx', import.meta.url), 'utf8');
