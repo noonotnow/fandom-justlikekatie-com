@@ -9,6 +9,7 @@ const LOCALIZABLE_STATIC_PATHS = new Set([
   "/vibe-atlas",
   "/vibe-atlas/archive",
   "/c-drama-fandom/trope-decoder",
+  "/c-drama-fandom/legendary-misprints",
 ]);
 const TROPE_CARD_IDS = new Set([
   "cliff-of-amnesia",

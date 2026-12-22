@@ -12,6 +12,7 @@ export const PUBLIC_ROUTE_PATHS = Object.freeze({
   vibeAtlasPacks: "/vibe-atlas/packs",
   vibeAtlasVeteranJournal: "/vibe-atlas/veteran-journal",
   tropeDecoder: "/c-drama-fandom/trope-decoder/",
+  legendaryMisprints: "/c-drama-fandom/legendary-misprints/",
   sectDay: "/c-drama-fandom/fandom-games/sect-day/",
   qilinKeeper: "/c-drama-fandom/fandom-games/qilin-keeper/",
   sayIt: "/c-drama-fandom/fandom-games/say-it/",
@@ -23,6 +24,7 @@ export const PUBLIC_LOCALIZABLE_PATHS = Object.freeze([
   PUBLIC_ROUTE_PATHS.vibeAtlas,
   PUBLIC_ROUTE_PATHS.vibeAtlasArchive,
   PUBLIC_ROUTE_PATHS.tropeDecoder,
+  PUBLIC_ROUTE_PATHS.legendaryMisprints,
 ]);
 
 export const PUBLIC_LOCALIZED_ROUTE_PATHS = Object.freeze({
@@ -88,6 +90,7 @@ export const PUBLIC_STATIC_ROUTES = Object.freeze([
   editorial("/c-drama-fandom/archetypes/black-bellied-vs-white-cut-black/"),
   editorial("/c-drama-fandom/archetypes/white-moonlight-vs-cinnabar-mole/"),
   editorial("/c-drama-fandom/trope-decoder/", "0.9"),
+  editorial(PUBLIC_ROUTE_PATHS.legendaryMisprints, "0.9"),
   { ...editorial("/c-drama-fandom/fandom-games/", "0.9"), changefreq: "weekly" },
   editorial(PUBLIC_ROUTE_PATHS.sectDay, "0.9"),
   editorial(PUBLIC_ROUTE_PATHS.qilinKeeper, "0.9"),
@@ -157,7 +160,7 @@ export const PUBLIC_LOCALIZED_STATIC_ROUTES = Object.freeze(
       return {
         ...route,
         path,
-        ...(route.path === PUBLIC_ROUTE_PATHS.tropeDecoder
+        ...([PUBLIC_ROUTE_PATHS.tropeDecoder, PUBLIC_ROUTE_PATHS.legendaryMisprints].includes(route.path)
           ? { page: `public${path}index.html` }
           : {}),
       };
