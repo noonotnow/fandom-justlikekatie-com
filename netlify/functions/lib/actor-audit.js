@@ -3200,25 +3200,6 @@ const QUERY_REPAIR_EXPERIMENTS = {
       },
     ],
   },
-  // 2026-11-13: a 王以纶 board was mostly co-stars. All three rungs name the
-  // drama and none names his character, so ensemble and lead-couple stills
-  // dominate. The first rung stays as the broad identity anchor; the other two
-  // are tested against his character 上官鹤.
-  "riley-wang:0": {
-    baselineLength: 3,
-    alternatives: [
-      {
-        rungIndex: 1,
-        query: "王以纶 上官鹤",
-        rationale: "Replace the drama-plus-costume rung, which returns whole-cast period stills, with an actor-and-character anchor.",
-      },
-      {
-        rungIndex: 2,
-        query: "王以纶 上官鹤 剧照",
-        rationale: "Replace the drama-wide stills rung, which favours the leads, with stills anchored on his own character.",
-      },
-    ],
-  },
 };
 
 function queryRepairExperimentFor(pair, baselineQueries) {

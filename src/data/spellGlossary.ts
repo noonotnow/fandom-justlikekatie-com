@@ -122,6 +122,7 @@ export const SPELL_GLOSSARY: Readonly<Record<string, string>> = {
   南珩: 'Nan Heng',
   念无双: 'Nian Wushuang',
   源仲: 'Yuan Zhong',
+  上官鹤: 'Shangguan He',
   慕容璟和: 'Murong Jinghe',
   沈在野: 'Shen Zaiye',
   眉林: 'Mei Lin',
