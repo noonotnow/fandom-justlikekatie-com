@@ -12,7 +12,7 @@ import {
 import { persistGridImagesToMedia } from '../../utils/collectionMedia';
 import { MISPRINT_REASONS } from '../../utils/misprintReasons';
 import { getPublicSession, schedulePublicCollectionSync, syncPublicGrid } from '../../utils/publicAccount';
-import { assembleQueryRepairDiagnostic } from '../../utils/queryRepairDiagnostic';
+import { assembleQueryRepairDiagnostic, hasQueryRepairExperiment } from '../../utils/queryRepairDiagnostic';
 import { isBlindReviewEvidenceCandidate } from '../../../netlify/functions/lib/blind-review-candidate.js';
 // @ts-expect-error Actor packs are shared runtime configuration without a TS declaration.
 import { ACTOR_PACKS } from '../../../netlify/functions/lib/actor-packs.js';
@@ -903,7 +903,7 @@ export const ActorPreflightLab: React.FC = () => {
               <p className={styles.muted}>Compared {date(visibleCacheDiagnostic.comparedAt)} · saved {date(visibleCacheDiagnostic.savedAt)} · reopening this receipt performs no provider searches</p>
               <pre>{text(visibleCacheDiagnostic)}</pre>
             </details>}
-            {actorId==='liu-xueyi'&&vibeKey==='liu-xueyi:0'&&<>
+            {hasQueryRepairExperiment(vibeKey)&&vibeKey.startsWith(`${actorId}:`)&&<>
               <div className={styles.controls}><button type="button" className={styles.buttonSecondary} disabled={!!busy} onClick={()=>void runQueryRepairDiagnostic()}>{busy==='query-repair-diagnostic'?'Testing query replacements…':'Test two query replacements'}</button><span className={styles.muted}>Full frozen baseline · normal cache path only</span></div>
               {visibleQueryRepairDiagnostic&&<details open><summary>Query-repair receipt · {visibleQueryRepairDiagnostic.experiments?.filter((item:AnyRecord)=>item.qualifies===true).length??0} of {visibleQueryRepairDiagnostic.experiments?.length??0} replacements qualified</summary>
                 {(visibleQueryRepairDiagnostic.experiments??[]).map((item:AnyRecord,index:number)=><div key={`${index}:${item.query}`}>

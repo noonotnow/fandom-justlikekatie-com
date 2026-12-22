@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assembleQueryRepairDiagnostic } from '../src/utils/queryRepairDiagnostic';
+import { readFileSync } from 'node:fs';
+import { assembleQueryRepairDiagnostic, hasQueryRepairExperiment, QUERY_REPAIR_VIBE_KEYS } from '../src/utils/queryRepairDiagnostic';
 
 const manifest = {
   diagnosticOnly: true,
@@ -82,4 +83,21 @@ test('a response for a different query cannot enter the frozen baseline', () => 
   const result = assembleQueryRepairDiagnostic(manifest, fetched, 'now');
   assert.equal(result.baseline.complete, false);
   assert.deepEqual(result.experiments.map(item => item.qualifies), [null, null]);
+});
+
+test('the Preflight Lab offers query repair for exactly the pairings the server defines', () => {
+  const source = readFileSync(new URL('../netlify/functions/lib/actor-audit.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const QUERY_REPAIR_EXPERIMENTS = {');
+  const end = source.indexOf('function queryRepairExperimentFor(');
+  assert.ok(start >= 0 && end > start, 'server experiment table not found');
+  const serverKeys = [...source.slice(start, end).matchAll(/^  "([a-z0-9-]+:\d+)": \{/gm)].map(match => match[1]);
+
+  assert.deepEqual([...QUERY_REPAIR_VIBE_KEYS].sort(), serverKeys.sort());
+  assert.equal(hasQueryRepairExperiment('riley-wang:0'), true);
+  assert.equal(hasQueryRepairExperiment('riley-wang:1'), false);
+  assert.equal(hasQueryRepairExperiment(''), false);
+
+  const lab = readFileSync(new URL('../src/components/FandomAdmin/ActorPreflightLab.tsx', import.meta.url), 'utf8');
+  assert.ok(lab.includes('hasQueryRepairExperiment(vibeKey)'), 'the control must be gated by the shared list');
+  assert.ok(!lab.includes("vibeKey==='liu-xueyi:0'"), 'the control must not be hard-coded to one pairing');
 });
