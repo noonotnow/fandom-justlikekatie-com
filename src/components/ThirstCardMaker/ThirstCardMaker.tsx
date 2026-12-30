@@ -5,7 +5,6 @@ import { buildExportPayload } from '../../utils/exportCanvas';
 import { shareOrDownloadThirstCard } from '../../utils/thirstCardCanvas';
 import { useLocale } from '../../i18n/LocaleProvider';
 import { FocusImg } from '../FocusImg/FocusImg';
-import { Toast } from '../Toast/Toast';
 import styles from './ThirstCardMaker.module.css';
 
 interface ThirstCardMakerProps {
@@ -23,8 +22,10 @@ export const ThirstCardMaker: React.FC<ThirstCardMakerProps> = ({ rawData, disab
   const { t } = useLocale();
   const results = useMemo(() => (buildExportPayload(rawData).chosen?.results ?? []).slice(0, 12), [rawData]);
   const [heroIndex, setHeroIndex] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<'share' | 'download' | null>(null);
+  // Stays on screen until the next action or photo change; printing can take several seconds.
+  const [status, setStatus] = useState<{ kind: 'printing' | 'done' | 'error'; message: string } | null>(null);
+  const busy = busyAction !== null;
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   if (results.length === 0) return null;
@@ -36,22 +37,40 @@ export const ThirstCardMaker: React.FC<ThirstCardMakerProps> = ({ rawData, disab
     if (!step) return;
     event.preventDefault();
     const next = (index + step + results.length) % results.length;
-    setHeroIndex(next);
+    choose(next);
     optionRefs.current[next]?.focus();
+  };
+
+  const choose = (index: number) => {
+    setHeroIndex(index);
+    // A finished or failed print describes the previous photo; a print in progress keeps its message.
+    setStatus(current => (current?.kind === 'printing' ? current : null));
   };
 
   const make = async (action: 'share' | 'download') => {
     if (busy) return;
-    setBusy(true);
-    setToast(t('Printing your card…', '正在印制你的卡……'));
+    const photo = heroIndex + 1;
+    setBusyAction(action);
+    setStatus({
+      kind: 'printing',
+      message: t(`Printing photo ${photo}… this takes a few seconds.`, `正在印制第 ${photo} 张……需要几秒钟。`),
+    });
     try {
       const outcome = await shareOrDownloadThirstCard(rawData, { heroIndex }, action);
-      setToast(outcome === 'shared' ? t('Shared ✓', '分享成功 ✓') : t('Thirst Card downloaded ✓', '心动集换卡已下载 ✓'));
+      setStatus({
+        kind: 'done',
+        message: outcome === 'shared'
+          ? t(`Photo ${photo} shared ✓ Pick another photo to print another card.`, `第 ${photo} 张已分享 ✓ 再选一张，可以继续印卡。`)
+          : t(`Photo ${photo} downloaded ✓ Pick another photo to print another card.`, `第 ${photo} 张已下载 ✓ 再选一张，可以继续印卡。`),
+      });
       if (outcome === 'shared') onShareComplete?.();
     } catch (error) {
-      setToast(error instanceof Error ? error.message : t('The card could not be made. Try again.', '卡片生成失败，请重试。'));
+      setStatus({
+        kind: 'error',
+        message: error instanceof Error ? error.message : t('The card could not be made. Try again.', '卡片生成失败，请重试。'),
+      });
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   };
 
@@ -71,21 +90,30 @@ export const ThirstCardMaker: React.FC<ThirstCardMakerProps> = ({ rawData, disab
             onKeyDown={event => onOptionKey(event, index)}
             aria-label={t(`Photo ${index + 1}`, `第 ${index + 1} 张`)}
             className={styles.option}
-            onClick={() => setHeroIndex(index)}
+            onClick={() => choose(index)}
           >
             <FocusImg src={proxied(result.thumbnail)} focusSource={result.thumbnail} alt="" loading="lazy" />
+            {heroIndex === index && <span className={styles.check} aria-hidden="true">♥</span>}
           </button>
         ))}
       </div>
+      <p className={styles.selection}>
+        {t(`Photo ${heroIndex + 1} of ${results.length} selected. Tap another to switch.`, `已选第 ${heroIndex + 1} 张，共 ${results.length} 张。点其他图片即可更换。`)}
+      </p>
       <div className={styles.actions}>
-        <button type="button" className={styles.primary} disabled={busy || disabled} onClick={() => void make('share')}>
-          {t('Share Thirst Card', '分享心动集换卡')}
+        <button type="button" className={styles.primary} disabled={busy || disabled} aria-busy={busyAction === 'share'} onClick={() => void make('share')}>
+          {busyAction === 'share' ? t('Printing…', '印制中……') : t('Share Thirst Card', '分享心动集换卡')}
         </button>
-        <button type="button" className={styles.secondary} disabled={busy || disabled} onClick={() => void make('download')}>
-          {t('Download Thirst Card', '下载心动集换卡')}
+        <button type="button" className={styles.secondary} disabled={busy || disabled} aria-busy={busyAction === 'download'} onClick={() => void make('download')}>
+          {busyAction === 'download' ? t('Printing…', '印制中……') : t('Download Thirst Card', '下载心动集换卡')}
         </button>
       </div>
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      {status && (
+        <p className={`${styles.status} ${styles[status.kind]}`} role={status.kind === 'error' ? 'alert' : 'status'}>
+          {status.kind === 'printing' && <span className={styles.spinner} aria-hidden="true" />}
+          {status.message}
+        </p>
+      )}
     </section>
   );
 };
