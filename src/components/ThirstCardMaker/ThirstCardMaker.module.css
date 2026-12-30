@@ -24,11 +24,12 @@
 
 .picker {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap: 8px;
 }
 
 .option {
+  position: relative;
   aspect-ratio: 1;
   padding: 0;
   border: 2px solid transparent;
@@ -46,9 +47,67 @@
   display: block;
 }
 
+.option[aria-checked='false'] img {
+  opacity: 0.62;
+}
+
 .option[aria-checked='true'] {
+  border-width: 3px;
   border-color: #e0789a;
-  box-shadow: 0 0 0 2px rgba(224, 120, 154, 0.35);
+  box-shadow: 0 0 0 3px rgba(224, 120, 154, 0.45);
+}
+
+.check {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0789a;
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 1;
+}
+
+.maker .selection {
+  font-size: 0.78rem;
+}
+
+.maker .status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(224, 120, 154, 0.14);
+  color: inherit;
+  font-size: 0.85rem;
+  opacity: 1;
+}
+
+.maker .status.error {
+  background: rgba(214, 69, 69, 0.16);
+}
+
+.spinner {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(224, 120, 154, 0.35);
+  border-top-color: #e0789a;
+  border-radius: 50%;
+  animation: thirstSpin 0.8s linear infinite;
+}
+
+@keyframes thirstSpin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
 }
 
 .option:focus-visible {
